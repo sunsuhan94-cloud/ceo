@@ -1,0 +1,1550 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CEO/CVO Executive Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --ink: #202636;
+      --muted: #8a94a6;
+      --line: #dfe5ee;
+      --purple: #8b5aa3;
+      --purple-dark: #725098;
+      --orange: #e7a84d;
+      --blue: #7fb0d8;
+      --green: #79bd93;
+      --red: #c5524a;
+      --rail: #fbfcfe;
+      --shadow: 0 8px 20px rgba(31, 42, 68, .12);
+      --soft-shadow: 0 2px 9px rgba(31, 42, 68, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 236px minmax(720px, 1fr) 326px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      height: 74px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 236px 1fr 326px;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(31, 42, 68, .06);
+      z-index: 2;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 22px;
+      height: 100%;
+      border-right: 1px solid var(--line);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(145deg, #7f54a7, #b35aa0);
+      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+      font-weight: 800;
+    }
+
+    .profile strong {
+      font-size: 17px;
+      white-space: nowrap;
+    }
+
+    .topnav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(90px, 1fr));
+      height: 100%;
+    }
+
+    .topnav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .topnav button.active {
+      color: var(--purple-dark);
+      box-shadow: inset 0 -3px 0 var(--purple);
+    }
+
+    .actions {
+      height: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px;
+      border-left: 1px solid var(--line);
+      color: #c0c7d2;
+    }
+
+    .search-box {
+      width: min(100%, 238px);
+      height: 38px;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      border: 1px solid #e5e8ee;
+      border-radius: 8px;
+      background: #f8f9fc;
+      color: #a3acbb;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .search-box input::placeholder {
+      color: #a3acbb;
+      font-weight: 650;
+    }
+
+    .mail-action {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 8px;
+      background: #f8f9fc;
+      color: var(--purple-dark);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 34px 0;
+    }
+
+    .side-title {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 0 22px 28px;
+      font-size: 24px;
+      font-weight: 850;
+    }
+
+    .side-title .icon {
+      width: 27px;
+      height: 27px;
+      border: 3px solid #d493bc;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .side-title .icon::before,
+    .side-title .icon::after {
+      content: "";
+      position: absolute;
+      background: #d493bc;
+    }
+
+    .side-title .icon::before {
+      width: 3px;
+      height: 100%;
+      left: 9px;
+      top: 0;
+    }
+
+    .side-title .icon::after {
+      width: 100%;
+      height: 3px;
+      left: 0;
+      top: 9px;
+    }
+
+    .menu {
+      display: grid;
+      gap: 2px;
+    }
+
+    .menu button {
+      min-height: 46px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 0 22px;
+      color: #5b6372;
+      font-weight: 800;
+      cursor: pointer;
+      border-top: 1px solid transparent;
+      border-bottom: 1px solid transparent;
+    }
+
+    .menu button.active {
+      background: linear-gradient(90deg, rgba(139,90,163,.16), rgba(139,90,163,.04));
+      color: var(--purple-dark);
+      border-top-color: #eadfec;
+      border-bottom-color: #eadfec;
+    }
+
+    .add-link {
+      display: block;
+      margin: 18px 22px;
+      color: #a64f9c;
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    .content {
+      padding: 24px;
+      overflow: auto;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      border-radius: 7px;
+      color: rgba(255, 255, 255, .92);
+      padding: 20px 22px;
+      min-height: 126px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .metric:focus-visible,
+    .panel.clickable:focus-visible,
+    .decision:focus-visible,
+    .day:focus-visible,
+    .menu button:focus-visible,
+    .topnav button:focus-visible {
+      outline: 3px solid rgba(139,90,163,.32);
+      outline-offset: 2px;
+    }
+
+    .metric::after {
+      content: "";
+      position: absolute;
+      right: -26px;
+      bottom: -34px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.16);
+    }
+
+    .metric.orange { background: linear-gradient(135deg, #df8e49, #f2c45b); }
+    .metric.blue { background: linear-gradient(135deg, #6f9fcb, #9dc7e7); }
+    .metric.green { background: linear-gradient(135deg, #64a874, #92d1a8); }
+    .metric.purple { background: linear-gradient(135deg, #77509b, #a864a8); }
+
+    .metric label {
+      display: block;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 850;
+      opacity: .82;
+      margin-bottom: 14px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+      color: #1f2633;
+      text-shadow: 0 1px rgba(255,255,255,.25);
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 9px;
+      font-size: 12px;
+      color: rgba(31,38,51,.68);
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 18px 20px;
+      box-shadow: var(--soft-shadow);
+      min-height: 306px;
+    }
+
+    .panel.clickable {
+      cursor: pointer;
+    }
+
+    .panel.clickable:hover,
+    .decision:hover,
+    .metric:hover {
+      transform: translateY(-1px);
+    }
+
+    .detail-panel {
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 18px 20px;
+      box-shadow: var(--soft-shadow);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+      gap: 18px;
+      min-height: 202px;
+    }
+
+    .detail-panel h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .detail-panel p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .detail-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .detail-list li {
+      border-left: 4px solid var(--purple);
+      background: #fbf8fd;
+      border-radius: 5px;
+      padding: 9px 10px;
+      color: #4f5665;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .detail-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .meta-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 11px;
+      min-height: 70px;
+    }
+
+    .meta-box small {
+      display: block;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .meta-box strong {
+      font-size: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      text-transform: uppercase;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .rings {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .ring {
+      display: grid;
+      place-items: center;
+      gap: 10px;
+    }
+
+    .donut {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at center, #fff 0 52%, transparent 53%),
+        conic-gradient(var(--color) calc(var(--value) * 1%), #edf1f5 0);
+      box-shadow: inset 0 0 0 1px #edf1f5;
+    }
+
+    .donut strong {
+      font-size: 26px;
+    }
+
+    .ring span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .bar-chart {
+      height: 204px;
+      display: flex;
+      align-items: end;
+      gap: 14px;
+      padding: 18px 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .bars {
+      flex: 1;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      gap: 5px;
+      min-width: 58px;
+      height: 100%;
+    }
+
+    .bar {
+      width: 9px;
+      border-radius: 5px 5px 0 0;
+      background: var(--green);
+      opacity: .9;
+    }
+
+    .bar.purple { background: var(--purple); }
+
+    .bar-labels {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      padding-top: 10px;
+    }
+
+    .area {
+      height: 168px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .area svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mini-rings {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .mini {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .mini .donut {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 7px;
+    }
+
+    .mini .donut strong {
+      font-size: 13px;
+    }
+
+    .rank-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 42px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .rank-row label {
+      color: #6a7280;
+      font-weight: 800;
+      font-size: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .track {
+      height: 8px;
+      background: #edf1f5;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #74549d, #b052a5);
+    }
+
+    .rank-row b {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .right-rail {
+      background: var(--rail);
+      border-left: 1px solid var(--line);
+      overflow: auto;
+    }
+
+    .calendar-card {
+      background: var(--surface);
+      padding: 26px 26px 20px;
+      border-bottom: 1px solid var(--line);
+      min-height: 354px;
+    }
+
+    .calendar-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .calendar-title h2 {
+      margin: 0;
+      font-size: 17px;
+      text-transform: uppercase;
+    }
+
+    .calendar-title button {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      background: var(--green);
+      color: white;
+      border-radius: 4px;
+      font-size: 21px;
+      cursor: pointer;
+    }
+
+    .month {
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      align-items: center;
+      text-align: center;
+      font-weight: 850;
+      margin-bottom: 18px;
+      color: #3f4654;
+    }
+
+    .month span {
+      color: #c0c7d2;
+      font-size: 22px;
+    }
+
+    .week,
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      gap: 5px;
+    }
+
+    .week {
+      color: #a1a9b7;
+      font-size: 11px;
+      font-weight: 850;
+      margin-bottom: 9px;
+    }
+
+    .day {
+      height: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 750;
+      color: #7a8494;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+    }
+
+    .day.dim { color: #d0d5dd; }
+
+    .day.range {
+      background: linear-gradient(90deg, #e3a24d, #f3d26d);
+      color: #fff;
+      border-radius: 999px;
+    }
+
+    .day.today {
+      background: #8dc1dd;
+      color: #fff;
+    }
+
+    .event-panel {
+      padding: 28px 28px;
+      color: #fff;
+      min-height: 194px;
+    }
+
+    .event-panel.blue {
+      background: #91c8dc;
+    }
+
+    .event-panel.green {
+      background: #8dc5ab;
+      border-top: 12px solid #f2f5f7;
+    }
+
+    .event-panel small {
+      display: block;
+      opacity: .82;
+      font-weight: 850;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .event-panel strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+
+    .event-panel p {
+      margin: 0 0 18px;
+      color: rgba(255,255,255,.78);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .event-panel button {
+      border: 0;
+      color: #fff;
+      background: #8c58a4;
+      border-radius: 999px;
+      height: 34px;
+      padding: 0 24px;
+      font-weight: 850;
+      cursor: pointer;
+      min-width: 188px;
+    }
+
+    .decision-strip {
+      padding: 22px 26px 28px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .decision {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--purple);
+      border-radius: 7px;
+      padding: 12px;
+      box-shadow: var(--soft-shadow);
+      cursor: pointer;
+    }
+
+    .decision b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .decision span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    .table-panel {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 16px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .table-panel h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 850;
+      background: #f8fafc;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      min-height: 23px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .pill.red { color: #b42318; background: #fff1f0; }
+    .pill.amber { color: #b54708; background: #fff7e6; }
+    .pill.green { color: #067647; background: #ecfdf3; }
+
+    .news-card {
+      background: var(--surface);
+      border-top: 12px solid #f2f5f7;
+      padding: 22px 26px;
+    }
+
+    .news-card h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      text-transform: uppercase;
+    }
+
+    .news-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .news-item {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 11px 12px;
+      background: #fbfcfe;
+      cursor: pointer;
+    }
+
+    .news-item b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .news-item span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .schedule-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .schedule-item {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: #fbfcfe;
+      cursor: pointer;
+    }
+
+    .schedule-item b {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .schedule-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1220px) {
+      .shell {
+        grid-template-columns: 190px 1fr;
+      }
+
+      .topbar {
+        grid-template-columns: 190px 1fr;
+      }
+
+      .actions {
+        display: none;
+      }
+
+      .right-rail {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .calendar-card {
+        min-height: 330px;
+      }
+
+      .decision-strip {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell,
+      .topbar {
+        display: block;
+      }
+
+      .profile {
+        height: 68px;
+        border-right: 0;
+      }
+
+      .topnav {
+        grid-template-columns: repeat(3, 1fr);
+        height: auto;
+        border-top: 1px solid var(--line);
+      }
+
+      .topnav button {
+        min-height: 44px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .right-rail {
+        display: block;
+      }
+
+      .content {
+        padding: 14px;
+      }
+
+      .metric-row,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .rings,
+      .mini-rings,
+      .detail-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="profile">
+        <div class="avatar">P</div>
+        <strong>박대성 대표</strong>
+      </div>
+      <nav class="topnav" aria-label="상단 메뉴">
+        <button class="active" data-category="overview">오늘</button>
+        <button data-category="process">진행</button>
+        <button data-category="people">사람</button>
+        <button data-category="schedule">일정</button>
+        <button data-category="briefing">브리핑</button>
+      </nav>
+      <div class="actions">
+        <label class="search-box" for="dashboardSearch">
+          <span aria-hidden="true">⌕</span>
+          <input id="dashboardSearch" type="search" placeholder="검색" autocomplete="off" />
+        </label>
+        <button class="mail-action" type="button" data-category="mailBriefing" aria-label="메일 브리핑">✉</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="side-title">
+        <span class="icon" aria-hidden="true"></span>
+        <span>Control</span>
+      </div>
+      <div class="menu">
+        <button data-category="overview">전체 현황</button>
+        <button data-category="requests">대표 요청</button>
+        <button class="active" data-category="process">업무 진행</button>
+        <button data-category="involvement">실무자 개입</button>
+        <button data-category="news">로봇 뉴스</button>
+      </div>
+      <a class="add-link" href="https://docs.google.com/spreadsheets/d/19NrkaceiL7kITv43A2apdcyff_Tz2xW6Pt7C3tcFeao/edit#gid=202605234">+ INPUT SHEET</a>
+    </aside>
+
+    <main class="content">
+      <div class="metric-row">
+        <section class="metric orange" role="button" tabindex="0" data-category="topRisk">
+          <label>Top Risk</label>
+          <strong>98</strong>
+          <span>GIS 협의 추천점수</span>
+        </section>
+        <section class="metric blue" role="button" tabindex="0" data-category="schedule">
+          <label>Missing Due</label>
+          <strong>17</strong>
+          <span>마감일 미정 업무</span>
+        </section>
+        <section class="metric green" role="button" tabindex="0" data-category="process">
+          <label>Executing</label>
+          <strong>13</strong>
+          <span>진행중 업무</span>
+        </section>
+        <section class="metric purple" role="button" tabindex="0" data-category="hitl">
+          <label>HITL</label>
+          <strong>18</strong>
+          <span>사람 승인 필요</span>
+        </section>
+      </div>
+
+      <section class="detail-panel" id="detailPanel" aria-live="polite">
+        <div>
+          <h2 id="detailTitle">업무 진행</h2>
+          <p id="detailSummary">카테고리나 카드를 클릭하면 해당 항목의 상세 근거, 다음 행동, 대표 결정 포인트가 여기에 열립니다.</p>
+          <ul class="detail-list" id="detailList"></ul>
+        </div>
+        <div class="detail-meta" id="detailMeta"></div>
+      </section>
+
+      <div class="grid">
+        <section class="panel clickable" role="button" tabindex="0" data-category="quality">
+          <h2>진행 품질</h2>
+          <div class="rings">
+            <div class="ring">
+              <div class="donut" style="--value:72; --color:#e0a648"><strong>72</strong></div>
+              <span>정합성</span>
+            </div>
+            <div class="ring">
+              <div class="donut" style="--value:39; --color:#6e9ece"><strong>39</strong></div>
+              <span>마감 확정</span>
+            </div>
+            <div class="ring">
+              <div class="donut" style="--value:22; --color:#70b58b"><strong>22</strong></div>
+              <span>직접 근거</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel clickable" role="button" tabindex="0" data-category="flow">
+          <h2>업무 흐름</h2>
+          <div class="bar-chart">
+            <div class="bars"><i class="bar" style="height:36%"></i><i class="bar purple" style="height:22%"></i></div>
+            <div class="bars"><i class="bar" style="height:82%"></i><i class="bar purple" style="height:38%"></i></div>
+            <div class="bars"><i class="bar" style="height:56%"></i><i class="bar purple" style="height:72%"></i></div>
+            <div class="bars"><i class="bar" style="height:70%"></i><i class="bar purple" style="height:48%"></i></div>
+            <div class="bars"><i class="bar" style="height:46%"></i><i class="bar purple" style="height:28%"></i></div>
+            <div class="bars"><i class="bar" style="height:64%"></i><i class="bar purple" style="height:34%"></i></div>
+          </div>
+          <div class="bar-labels"><span>GIS</span><span>AISC</span><span>KR</span><span>IP</span><span>메뉴</span><span>정비</span></div>
+        </section>
+
+        <section class="panel clickable" role="button" tabindex="0" data-category="ceoWave">
+          <h2>대표 개입 파형</h2>
+          <div class="area">
+            <svg viewBox="0 0 520 170" preserveAspectRatio="none" role="img" aria-label="대표 개입 필요도 추이">
+              <defs>
+                <linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#e2a454" stop-opacity=".68"/>
+                  <stop offset="1" stop-color="#f1c966" stop-opacity=".16"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,126 C32,88 52,72 82,116 C116,166 137,14 168,72 C198,128 214,122 236,74 C260,25 284,156 310,112 C338,70 354,94 376,52 C404,2 430,150 454,94 C480,42 494,98 520,54 L520,170 L0,170 Z" fill="url(#areaFill)"/>
+              <path d="M0,126 C32,88 52,72 82,116 C116,166 137,14 168,72 C198,128 214,122 236,74 C260,25 284,156 310,112 C338,70 354,94 376,52 C404,2 430,150 454,94 C480,42 494,98 520,54" fill="none" stroke="#de9b4f" stroke-width="3"/>
+            </svg>
+          </div>
+          <div class="mini-rings">
+            <div class="mini"><div class="donut" style="--value:83; --color:#e2a454"><strong>83</strong></div>매출</div>
+            <div class="mini"><div class="donut" style="--value:81; --color:#c87954"><strong>81</strong></div>IP</div>
+            <div class="mini"><div class="donut" style="--value:77; --color:#e6c15a"><strong>77</strong></div>매뉴얼</div>
+          </div>
+        </section>
+
+        <section class="panel clickable" role="button" tabindex="0" data-category="ranking">
+          <h2>추천 랭킹</h2>
+          <div class="rank-list">
+            <div class="rank-row"><label>GIS 방향</label><div class="track"><div class="fill" style="width:98%"></div></div><b>98</b></div>
+            <div class="rank-row"><label>GIS 범위</label><div class="track"><div class="fill" style="width:98%"></div></div><b>98</b></div>
+            <div class="rank-row"><label>77건 정비</label><div class="track"><div class="fill" style="width:96%"></div></div><b>96</b></div>
+            <div class="rank-row"><label>매출 5억</label><div class="track"><div class="fill" style="width:83%"></div></div><b>83</b></div>
+            <div class="rank-row"><label>로봇 IP</label><div class="track"><div class="fill" style="width:83%"></div></div><b>83</b></div>
+            <div class="rank-row"><label>AISC MVP</label><div class="track"><div class="fill" style="width:81%"></div></div><b>81</b></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="table-panel">
+        <h2>오늘 대표가 볼 업무</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>업무</th><th>담당자</th><th>상태</th><th>개입도</th><th>대표 다음 행동</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>T001</td><td>GIS 측 개발비 부담 및 통신 개발 협의 방향 정리</td><td>심재준 팀장</td><td><span class="pill red">High</span></td><td>0/5</td><td>GIS 측 협조자, 협의 목표일, 다음 협의 범위 확정</td></tr>
+            <tr><td>T002</td><td>다음 GIS 협의 범위 확정</td><td>심재준 팀장</td><td><span class="pill red">High</span></td><td>0/5</td><td>T001과 묶어 협의 범위 확정</td></tr>
+            <tr><td>T018</td><td>담당자/마감일 누락 77건 정비</td><td>[확인필요]</td><td><span class="pill red">High</span></td><td>0/5</td><td>정비 담당자와 완료일 지정</td></tr>
+            <tr><td>T006</td><td>상반기 매출 5억 달성</td><td>박대성 대표</td><td><span class="pill amber">Medium</span></td><td>3/5</td><td>매출 인정 기준 승인</td></tr>
+            <tr><td>T009</td><td>로봇 기술 IP 확보</td><td>심재준 팀장</td><td><span class="pill amber">Medium</span></td><td>2/5</td><td>목표 IP 건수와 마감일 확정</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <aside class="right-rail">
+      <section class="calendar-card">
+        <div class="calendar-title">
+          <h2>Calendar</h2>
+          <button aria-label="일정 추가">□</button>
+        </div>
+        <div class="month"><span>‹</span><strong id="calendarMonth">May</strong><span>›</span></div>
+        <div class="week"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="days" id="calendarDays"></div>
+      </section>
+
+      <section class="event-panel blue">
+        <small id="todayLabel">Saturday 23</small>
+        <strong id="nowTime">--:--</strong>
+        <p id="todayBrief">Google Calendar 연결 대기 중입니다.</p>
+        <button data-category="schedule">OPEN CALENDAR</button>
+      </section>
+
+      <section class="event-panel green">
+        <small id="nextEventDate">NEXT EVENT</small>
+        <strong id="nextEventTitle">LOADING</strong>
+        <p id="nextEventBrief">가장 가까운 다음 일정을 불러옵니다.</p>
+        <button data-category="schedule">ADD DECISION</button>
+      </section>
+
+      <section class="news-card">
+        <h2>News Briefing</h2>
+        <div class="news-list">
+          <article class="news-item" role="button" tabindex="0" data-news="foodRobot">
+            <b>조리 자동화 로봇</b>
+            <span>주방 운영 표준화와 매뉴얼 KPI에 직접 연결</span>
+          </article>
+          <article class="news-item" role="button" tabindex="0" data-news="robotAI">
+            <b>로봇 AI 에이전트</b>
+            <span>AISC MVP와 전용 로봇 개발 방향에 영향</span>
+          </article>
+          <article class="news-item" role="button" tabindex="0" data-news="serviceRobot">
+            <b>서비스 로봇 시장</b>
+            <span>프랜차이즈 협력과 PoC 우선순위 판단</span>
+          </article>
+        </div>
+      </section>
+
+      <div class="decision-strip">
+        <div class="decision" role="button" tabindex="0" data-category="topRisk"><b>GIS 협의 기준 확정</b><span>협조자, 협의 목표일, 비용 부담 기준</span></div>
+        <div class="decision" role="button" tabindex="0" data-category="t018"><b>T018 담당자 지정</b><span>마감일 누락 77건 정비 담당자와 완료일</span></div>
+        <div class="decision" role="button" tabindex="0" data-category="kpi"><b>KR KPI 정량화</b><span>특허, MVP, 매뉴얼, 메뉴 기준을 숫자로 확정</span></div>
+      </div>
+    </aside>
+  </div>
+  <script>
+    const details = {
+      overview: {
+        title: "전체 현황",
+        summary: "Live 시트 기준 전체 업무 18건 중 고위험 3건, 마감일 미정 17건, HITL 승인 필요 18건입니다. 지금 대시보드의 핵심 목적은 일을 끝냈는지보다 어디서 막혔는지 드러내는 것입니다.",
+        list: [
+          "대표가 먼저 볼 항목: GIS 협의 2건, T018 데이터 정비, 매출 5억, 로봇 IP",
+          "일정표가 빈 이유: 18건 중 17건의 마감일이 아직 확정되지 않음",
+          "운영 전환 조건: 담당자, 마감일, KPI를 최소 1차로 확정해야 함"
+        ],
+        meta: [["업무", "18"], ["High", "3"], ["마감 미정", "17"], ["정합성", "72/100"]]
+      },
+      topRisk: {
+        title: "GIS 협의 상세",
+        summary: "T001/T002는 추천점수 98점으로 현재 가장 먼저 볼 업무입니다. 우선순위는 높지만 보고가 없고, GIS 측 협조자와 협의 목표일이 없습니다.",
+        list: [
+          "T001: GIS 측 개발비 부담 및 통신 개발 협의 방향 정리",
+          "T002: 다음 GIS 협의 범위 확정",
+          "대표 결정: 심재준 팀장에게 협의안 초안 마감일을 지정할지, GIS 담당자 확인 후 재배정할지 선택"
+        ],
+        meta: [["추천점수", "98"], ["개입도", "0/5"], ["상태", "Planning"], ["HITL", "Yes"]]
+      },
+      process: {
+        title: "업무 진행 상세",
+        summary: "진행중 업무는 13건이지만 대부분 개별 업무 진행률이 아니라 담당자별 전체 완료율을 차용한 추정치입니다.",
+        list: [
+          "실행중: AISC, 화면설계서, 특허, 메뉴, 매출 관련 업무",
+          "계획/미시작: GIS 2건, EXtra_mile 매뉴얼, 산학협력, T018",
+          "다음 작업: 각 업무별 산출물 링크와 다음 행동을 실무자에게 받기"
+        ],
+        meta: [["Executing", "13"], ["Planning", "5"], ["완료", "0"], ["보고없음", "6"]]
+      },
+      people: {
+        title: "사람별 병목",
+        summary: "심재준 팀장에게 고위험 GIS 2건과 로봇 IP 관련 업무가 몰려 있습니다. T018은 담당자가 아직 없어 대표가 먼저 지정해야 합니다.",
+        list: [
+          "심재준 팀장: 총 6건, High 2건, GIS 협의 미시작",
+          "양은혜 책임: 화면설계서와 AISC 진행 중이나 완료 기준 미정",
+          "김수연 이사: 체크리스트 산출물 직접 보고 부족"
+        ],
+        meta: [["심재준", "6건"], ["양은혜", "3건"], ["김수연", "3건"], ["미지정", "1건"]]
+      },
+      schedule: {
+        title: "일정표 상세",
+        summary: "현재 일정표는 실제 개인 캘린더가 아니라 업무 마감/결정 일정을 임시 배치한 것입니다. 개인 일정 연동 전까지는 대표 결정일과 마감일 확정 필요 항목을 중심으로 운영합니다.",
+        list: [
+          "5/23: Live 대시보드 이관 완료",
+          "5/24: GIS 협의 기준 결정 권장",
+          "5/25: T018 담당자 지정",
+          "5/26: 마감일 일괄 확정 방식 결정",
+          "5/29: 화면설계서 완료 기준 확정"
+        ],
+        meta: [["확정 일정", "5"], ["마감 미정", "17"], ["캘린더", "미연동"], ["8시 브리핑", "활성"]]
+      },
+      briefing: {
+        title: "8시 브리핑",
+        summary: "매일 오전 8시 자동 브리핑은 Live 시트, Gmail 요약, 요청받은 일, 일정성 메일, 로봇 뉴스를 함께 읽어 대표용 Top 5와 결정사항을 작성하도록 설정되어 있습니다.",
+        list: [
+          "오늘 대표가 반드시 볼 Top 5와 추천점수",
+          "개인 이메일 요약과 내가 요청받은 일",
+          "오늘 일정/준비사항",
+          "로봇 뉴스와 회사 시사점",
+          "HITL 승인 필요 항목"
+        ],
+        meta: [["자동화", "활성"], ["기준시트", "Live"], ["이메일", "Gmail"], ["뉴스", "로봇"]]
+      },
+      mailBriefing: {
+        title: "메일 정리 브리핑",
+        summary: "Gmail에서 오늘 확인해야 할 메일, 회신 필요, 일정/승인 요청, 내가 요청받은 일을 분류해 8시 브리핑에 포함합니다.",
+        list: [
+          "긴급/오늘 회신 필요 메일",
+          "대표가 요청받은 일과 위임 가능한 일",
+          "일정 초대, 회의 준비, 승인 요청",
+          "광고/뉴스레터와 실제 업무 메일 분리",
+          "외부 발송은 대표 확인 후 진행"
+        ],
+        meta: [["소스", "Gmail"], ["브리핑", "매일 08:00"], ["처리", "요약/분류"], ["승인", "발송 전 확인"]]
+      },
+      requests: {
+        title: "대표 요청/받은 일",
+        summary: "현재 회사 업무 데이터는 이관됐지만, 대표가 외부나 직원에게 요청받은 일은 아직 Gmail/일정성 메일에서 매일 브리핑 때 추출해야 합니다.",
+        list: [
+          "요청받은 일은 CEO_Inbox에 Request 유형으로 쌓이도록 설계됨",
+          "일정 초대, 회신 요청, 승인 요청은 대표 직접 처리 후보",
+          "외부 발송 또는 대외 메시지는 HITL 승인 후 처리"
+        ],
+        meta: [["요청", "브리핑 추출"], ["외부발송", "승인 필요"], ["일정성", "추출 예정"], ["상태", "구축중"]]
+      },
+      involvement: {
+        title: "실무자 개입도",
+        summary: "개입도는 0~5점입니다. 0은 미응답, 1은 AI 결과만 전달, 3은 실무 판단과 AI 보조 병행, 5는 실무자 완전 주도입니다.",
+        list: [
+          "개입도 0~1: GIS 2건, T018, 일부 체크리스트/후속 업무",
+          "개입도 2: 전체 완료율 차용 또는 근거가 약한 진행",
+          "대표 확인: 중요 업무인데 개입도 0~1이면 완료로 인정하지 않음"
+        ],
+        meta: [["0~1점", "7건"], ["2점", "3건"], ["3점", "8건"], ["5점", "0건"]]
+      },
+      news: {
+        title: "로봇 뉴스 브리핑",
+        summary: "이 영역은 매일 8시 로봇 뉴스 요약이 들어오는 자리입니다. 지금은 회사 전략과 연결할 뉴스 카테고리만 먼저 배치했습니다.",
+        list: [
+          "조리 자동화 로봇: 자동화 조리 표준 매뉴얼과 메뉴 KPI에 연결",
+          "로봇 AI 에이전트: AISC MVP와 전용 로봇 개발 방향에 연결",
+          "서비스 로봇 시장: 프랜차이즈 협력과 PoC 우선순위 판단에 연결"
+        ],
+        meta: [["뉴스", "3개 슬롯"], ["브리핑", "8시"], ["전략연관", "로봇"], ["상태", "자리 생성"]]
+      },
+      hitl: {
+        title: "HITL 승인 필요",
+        summary: "모든 18개 업무가 담당자, 마감일, KPI, 외부 발송, AI 과위임 중 하나 이상의 확인 포인트를 갖고 있습니다.",
+        list: [
+          "담당자 미정: T018",
+          "마감일 미정: T006 제외 17건",
+          "KPI 미정: 15건",
+          "외부 협조자 미정: GIS/IP/산학협력"
+        ],
+        meta: [["HITL", "18"], ["담당자 미정", "1"], ["KPI 미정", "15"], ["마감 미정", "17"]]
+      },
+      quality: {
+        title: "진행 품질 지표",
+        summary: "정합성은 72점입니다. 지시-업무 연결은 되었지만 마감일, KPI, 직접 보고 근거가 부족해 운영 품질은 아직 강화가 필요합니다.",
+        list: [
+          "정합성 72/100: 업무 18건은 연결됨",
+          "마감 확정 39: T006만 날짜가 있음",
+          "직접 근거 22: 많은 업무가 담당자별 전체 완료율을 차용"
+        ],
+        meta: [["정합성", "72"], ["마감확정", "39"], ["직접근거", "22"], ["판정", "주의"]]
+      },
+      flow: {
+        title: "업무 흐름",
+        summary: "GIS, AISC, KR, IP, 메뉴, 정비 흐름 중 GIS와 정비가 대표 개입 없이 다음 단계로 넘어가기 어렵습니다.",
+        list: [
+          "GIS: 협의 기준과 외부 협조자 미정",
+          "AISC: MVP/CI-CD/아키텍처 완료 기준 미정",
+          "정비: 77건 마감일 누락을 해결해야 일정표가 정상화됨"
+        ],
+        meta: [["GIS", "막힘"], ["AISC", "진행"], ["IP", "진행"], ["정비", "막힘"]]
+      },
+      ceoWave: {
+        title: "대표 개입 파형",
+        summary: "대표 개입이 필요한 지점은 GIS, T018, 매출 기준, KR KPI 정량화입니다. 실무자에게 넘기기 전에 기준을 정해야 합니다.",
+        list: [
+          "오늘: GIS 기준, T018 담당자",
+          "이번 주: 화면설계서 완료 기준, KR KPI",
+          "다음 회차: 실무자 산출물 링크 수집"
+        ],
+        meta: [["오늘", "2건"], ["이번 주", "3건"], ["위임가능", "추후"], ["직접결정", "필요"]]
+      },
+      ranking: {
+        title: "추천 랭킹 상세",
+        summary: "추천점수는 전략연관도, 긴급도, 리스크, 대표개입필요도, 실무자개입부족, 근거신뢰도를 합산한 100점 기준입니다.",
+        list: [
+          "1위 GIS 방향 98점",
+          "2위 GIS 범위 98점",
+          "3위 77건 정비 96점",
+          "4위 매출 5억 83점",
+          "5위 로봇 IP 83점"
+        ],
+        meta: [["공식", "6요소"], ["최고점", "98"], ["Top5", "5건"], ["HITL", "Yes"]]
+      },
+      t018: {
+        title: "T018 데이터 정비",
+        summary: "전체 Task 85건 중 77건의 마감일이 누락되어 있습니다. 이 업무가 정리되어야 지연 감지와 일정표가 제대로 작동합니다.",
+        list: [
+          "정비 담당자 지정",
+          "정비 완료일 지정",
+          "각 담당자에게 마감일 입력 요청 또는 운영 담당자가 일괄 정비",
+          "완료 기준: 마감일 누락 77건을 0건으로 줄임"
+        ],
+        meta: [["누락", "77건"], ["담당자", "미정"], ["상태", "High"], ["완료기준", "0건"]]
+      },
+      kpi: {
+        title: "KR KPI 정량화",
+        summary: "대부분의 KR 업무는 산출물은 보이지만 완료 기준이 수치화되어 있지 않습니다. 완료 판정 충돌을 막으려면 숫자 기준이 필요합니다.",
+        list: [
+          "특허: 출원 건수와 목표일",
+          "MVP: 기능 범위와 테스트 기준",
+          "매뉴얼: 페이지 수 또는 메뉴 수",
+          "메뉴: 확정 메뉴 수와 승인 기준"
+        ],
+        meta: [["KPI 미정", "15"], ["특허", "2건"], ["MVP", "범위필요"], ["매뉴얼", "기준필요"]]
+      }
+    };
+
+    const scheduleItems = [
+      { date: "2026-05-23", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "08:30-17:00", source: "Google Calendar" },
+      { date: "2026-05-24", title: "학부모 국수심방", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "13:00-14:00", source: "Google Calendar" },
+      { date: "2026-05-24", title: "GIS 협의 기준 결정", summary: "심재준 팀장에게 협의안 초안 마감일을 지정할지, GIS 담당자 확인 후 재배정할지 결정합니다.", level: "decision", time: "09:00", source: "CEO_Decisions" },
+      { date: "2026-05-25", title: "북클럽", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "19:00-21:00", source: "Google Calendar" },
+      { date: "2026-05-25", title: "T018 담당자 지정", summary: "마감일 누락 77건을 누가 언제까지 정비할지 확정합니다.", level: "decision", time: "09:00", source: "CEO_Decisions" },
+      { date: "2026-05-26", title: "런드리고", summary: "개인 구글 캘린더에서 읽어온 종일 일정입니다.", level: "calendar", time: "종일", source: "Google Calendar" },
+      { date: "2026-05-26", title: "두수동정기미팅", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "10:00-11:00", source: "Google Calendar" },
+      { date: "2026-05-26", title: "마감일 일괄 확정 방식", summary: "담당자별 입력으로 갈지, 대표 검토 회의에서 일괄 확정할지 선택합니다.", level: "decision", time: "10:00", source: "CEO_Decisions" },
+      { date: "2026-05-27", title: "면접 이성규", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "10:00-11:00", source: "Google Calendar" },
+      { date: "2026-05-27", title: "가인지보드미팅", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "14:30-16:00", source: "Google Calendar" },
+      { date: "2026-05-27", title: "면접2", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "16:00-17:00", source: "Google Calendar" },
+      { date: "2026-05-29", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "18:30-22:15", source: "Google Calendar" },
+      { date: "2026-05-29", title: "화면설계서 완료 기준", summary: "남은 화면 수, 기능 단위, MVP 범위 중 어떤 기준으로 완료 판정할지 확정합니다.", level: "decision", time: "10:00", source: "CEO_Decisions" },
+      { date: "2026-05-30", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "08:30-17:00", source: "Google Calendar" },
+      { date: "2026-06-01", title: "북클럽", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "19:00-21:00", source: "Google Calendar" },
+      { date: "2026-06-02", title: "두수동정기미팅", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "10:00-11:00", source: "Google Calendar" },
+      { date: "2026-06-02", title: "로보포차", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 송파구 법원로11길25", level: "calendar", time: "15:00-16:00", source: "Google Calendar" },
+      { date: "2026-06-03", title: "논문수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 목림빌딩(서울 광진구 구의강변로 30)", level: "calendar", time: "13:00-20:00", source: "Google Calendar" },
+      { date: "2026-06-04", title: "CC컨퍼런스", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: cts", level: "calendar", time: "07:00-10:00", source: "Google Calendar" },
+      { date: "2026-06-04", title: "회사북클럽", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "11:00-14:00", source: "Google Calendar" },
+      { date: "2026-06-05", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "18:30-22:15", source: "Google Calendar" },
+      { date: "2026-06-06", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "08:30-17:00", source: "Google Calendar" },
+      { date: "2026-06-08", title: "북클럽", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "19:00-21:00", source: "Google Calendar" },
+      { date: "2026-06-09", title: "두수동정기미팅", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "10:00-11:00", source: "Google Calendar" },
+      { date: "2026-06-10", title: "로보테크쇼", summary: "개인 구글 캘린더에서 읽어온 3일 일정입니다.", level: "calendar", time: "종일", source: "Google Calendar" },
+      { date: "2026-06-12", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "18:30-22:15", source: "Google Calendar" },
+      { date: "2026-06-13", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "08:30-17:00", source: "Google Calendar" },
+      { date: "2026-06-14", title: "김광익팀장생일", summary: "개인 구글 캘린더에서 읽어온 종일 일정입니다.", level: "calendar", time: "종일", source: "Google Calendar" },
+      { date: "2026-06-15", title: "북클럽", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "19:00-21:00", source: "Google Calendar" },
+      { date: "2026-06-16", title: "산업AX 코엑스 e hall", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "08:00-09:00", source: "Google Calendar" },
+      { date: "2026-06-16", title: "두수동정기미팅", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "10:00-11:00", source: "Google Calendar" },
+      { date: "2026-06-17", title: "K-M&A모임", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "18:00-20:00", source: "Google Calendar" },
+      { date: "2026-06-18", title: "회사북클럽", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "11:00-14:00", source: "Google Calendar" },
+      { date: "2026-06-19", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "18:30-22:15", source: "Google Calendar" },
+      { date: "2026-06-20", title: "대학원 수업", summary: "개인 구글 캘린더에서 읽어온 일정입니다. 장소: 대한민국 서울특별시 서대문구 신촌로 205", level: "calendar", time: "08:30-17:00", source: "Google Calendar" },
+      { date: "2026-06-22", title: "북클럽", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "19:00-21:00", source: "Google Calendar" },
+      { date: "2026-06-23", title: "런드리고", summary: "개인 구글 캘린더에서 읽어온 종일 일정입니다.", level: "calendar", time: "종일", source: "Google Calendar" },
+      { date: "2026-06-23", title: "두수동정기미팅", summary: "개인 구글 캘린더에서 읽어온 일정입니다.", level: "calendar", time: "10:00-11:00", source: "Google Calendar" },
+      { date: "2026-06-30", title: "상반기 매출 5억 기준일", summary: "매출 인정 기준과 상반기 마감일을 승인해야 합니다.", level: "decision", time: "", source: "CEO_Decisions" }
+    ];
+
+    function eventStartValue(event) {
+      const time = event.time || "23:59";
+      if (time === "종일") return `${event.date}T00:00:00+09:00`;
+      return `${event.date}T${time.slice(0, 5)}:00+09:00`;
+    }
+
+    function eventsForDate(date) {
+      return scheduleItems
+        .filter(item => item.date === date)
+        .sort((a, b) => eventStartValue(a).localeCompare(eventStartValue(b)));
+    }
+
+    function getKstNow() {
+      const systemNow = new Date();
+      const kst = new Date(systemNow.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+      if (Number.isNaN(kst.getTime()) || kst.getFullYear() < 2026) {
+        return new Date("2026-05-23T21:45:00+09:00");
+      }
+      return kst;
+    }
+
+    function isoDate(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderCalendar() {
+      const now = getKstNow();
+      const currentIso = isoDate(now);
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const weekdayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      document.getElementById("calendarMonth").textContent = monthNames[month];
+      document.getElementById("todayLabel").textContent = `${weekdayNames[now.getDay()]} ${now.getDate()}`;
+      document.getElementById("nowTime").textContent = now.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
+      const todayEvents = eventsForDate(currentIso);
+      document.getElementById("todayBrief").textContent = todayEvents.length
+        ? todayEvents.map(event => `${event.time || "종일"} ${event.title}`).join(" / ")
+        : "오늘 등록된 구글 캘린더 일정은 없습니다.";
+      const nextEvent = scheduleItems
+        .filter(item => new Date(eventStartValue(item)) >= now)
+        .sort((a, b) => eventStartValue(a).localeCompare(eventStartValue(b)))[0];
+      if (nextEvent) {
+        document.getElementById("nextEventDate").textContent = `${nextEvent.date} ${nextEvent.time || "종일"}`;
+        document.getElementById("nextEventTitle").textContent = nextEvent.title;
+        document.getElementById("nextEventBrief").textContent = nextEvent.summary;
+      }
+
+      const first = new Date(year, month, 1);
+      const start = new Date(year, month, 1 - first.getDay());
+      const days = [];
+      for (let i = 0; i < 42; i += 1) {
+        const day = new Date(start);
+        day.setDate(start.getDate() + i);
+        days.push(day);
+      }
+
+      document.getElementById("calendarDays").innerHTML = days.map(day => {
+        const date = isoDate(day);
+        const dayEvents = eventsForDate(date);
+        const isCurrentMonth = day.getMonth() === month;
+        const classes = ["day"];
+        if (!isCurrentMonth) classes.push("dim");
+        if (date === currentIso) classes.push("today");
+        if (dayEvents.length && date !== currentIso) classes.push("range");
+        const label = dayEvents.length > 1 ? `${day.getDate()} · ${dayEvents.length}` : day.getDate();
+        return `<button class="${classes.join(" ")}" data-date="${date}" title="${dayEvents.length}개 일정">${label}</button>`;
+      }).join("");
+
+      bindClickable("[data-date]", el => {
+        const dayEvents = eventsForDate(el.dataset.date);
+        if (!dayEvents.length) {
+          renderDetail({
+            title: `${el.dataset.date} 일정 없음`,
+            summary: "해당 날짜에는 아직 확정된 일정이 없습니다. 구글 캘린더에 일정을 추가한 뒤 하네스를 갱신하면 여기에 표시됩니다.",
+            list: ["구글 캘린더 primary에서 읽기", "Dashboard_Input/Calendar_Events에 스냅샷 저장", "대시보드 HTML에 최신 일정 반영"],
+            meta: [["날짜", el.dataset.date], ["구분", "일정"], ["출처", "Google Calendar"], ["상태", "비어 있음"]]
+          });
+          return;
+        }
+        const primary = dayEvents[0];
+        renderDetail({
+          title: `${primary.date} 일정 ${dayEvents.length}건`,
+          summary: primary.summary,
+          list: dayEvents.map(event => `${event.time || "종일"} · ${event.title} (${event.source})`),
+          meta: [["날짜", primary.date], ["대표일정", dayEvents.length], ["출처", "Google Calendar + CEO_Decisions"], ["상태", "연동됨"]]
+        });
+      });
+    }
+
+    const newsDetails = {
+      foodRobot: {
+        title: "조리 자동화 로봇 뉴스 슬롯",
+        summary: "자동화 조리 표준 매뉴얼, 메뉴 확정, 공유주방 운영과 직접 연결되는 뉴스가 이 자리에 들어옵니다.",
+        list: ["매뉴얼 KPI와 연결", "장비 벤치마킹 근거로 사용", "프랜차이즈 PoC 우선순위 판단"],
+        meta: [["연결업무", "T015"], ["담당", "김진용"], ["전략", "조리"], ["상태", "대기"]]
+      },
+      robotAI: {
+        title: "로봇 AI 에이전트 뉴스 슬롯",
+        summary: "AISC 시스템 MVP와 AI 에이전트 기반 전용 로봇 개발에 영향을 주는 기술 뉴스를 요약합니다.",
+        list: ["AISC MVP 기능 범위 참고", "AI 에이전트 아키텍처 비교", "로봇 제어/협업 구조 인사이트"],
+        meta: [["연결업무", "T013/T014"], ["전략", "AI Robot"], ["상태", "대기"], ["브리핑", "8시"]]
+      },
+      serviceRobot: {
+        title: "서비스 로봇 시장 뉴스 슬롯",
+        summary: "프랜차이즈 협력, 서비스 로봇 PoC, 시장 진입 전략에 영향을 줄 뉴스를 배치합니다.",
+        list: ["또봉이통닭/바른치킨 협력 판단", "시장 동향과 가격대 비교", "실증사업 기회 탐색"],
+        meta: [["연결업무", "T014"], ["전략", "Service"], ["상태", "대기"], ["담당", "대표"]]
+      }
+    };
+
+    function buildSearchIndex() {
+      const detailRows = Object.entries(details).map(([key, detail]) => ({
+        key,
+        title: detail.title,
+        area: "Dashboard",
+        text: [detail.title, detail.summary, ...detail.list, ...detail.meta.flat()].join(" ")
+      }));
+      const calendarRows = scheduleItems.map(item => ({
+        key: `schedule-${item.date}-${item.title}`,
+        title: `${item.date} ${item.time || ""} ${item.title}`,
+        area: item.source || "Calendar",
+        text: [item.date, item.time, item.title, item.summary, item.source, item.level].join(" ")
+      }));
+      const newsRows = Object.entries(newsDetails).map(([key, detail]) => ({
+        key: `news-${key}`,
+        title: detail.title,
+        area: "News",
+        text: [detail.title, detail.summary, ...detail.list, ...detail.meta.flat()].join(" ")
+      }));
+      return [...detailRows, ...calendarRows, ...newsRows];
+    }
+
+    function runDashboardSearch(query) {
+      const normalized = query.trim().toLowerCase();
+      if (!normalized) {
+        renderDetail(details.process);
+        return;
+      }
+      const terms = normalized.split(/\s+/).filter(Boolean);
+      const results = buildSearchIndex()
+        .filter(row => terms.every(term => row.text.toLowerCase().includes(term)))
+        .slice(0, 8);
+      renderDetail({
+        title: `"${query}" 검색 결과`,
+        summary: results.length
+          ? `${results.length}건을 찾았습니다. 업무, 일정, 뉴스, 메일 브리핑 설정까지 한 번에 검색합니다.`
+          : "일치하는 항목이 없습니다. 담당자명, 업무명, 날짜, 뉴스 키워드, Gmail 같은 단어로 다시 검색해 보세요.",
+        list: results.length
+          ? results.map(row => `${row.area} · ${row.title}`)
+          : ["예: GIS", "예: Gmail", "예: 2026-05-24", "예: 로봇"],
+        meta: [["검색어", query], ["결과", `${results.length}건`], ["범위", "Dashboard_Input/Calendar/News"], ["상태", "활성"]]
+      });
+    }
+
+    function setActiveCategory(category) {
+      document.querySelectorAll("[data-category]").forEach(el => {
+        if (el.tagName === "BUTTON") el.classList.toggle("active", el.dataset.category === category);
+      });
+      renderDetail(details[category] || details.overview);
+    }
+
+    function renderDetail(detail) {
+      document.getElementById("detailTitle").textContent = detail.title;
+      document.getElementById("detailSummary").textContent = detail.summary;
+      document.getElementById("detailList").innerHTML = detail.list.map(item => `<li>${item}</li>`).join("");
+      document.getElementById("detailMeta").innerHTML = detail.meta.map(([label, value]) => `
+        <div class="meta-box"><small>${label}</small><strong>${value}</strong></div>
+      `).join("");
+    }
+
+    function bindClickable(selector, handler) {
+      document.querySelectorAll(selector).forEach(el => {
+        el.addEventListener("click", () => handler(el));
+        el.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handler(el);
+          }
+        });
+      });
+    }
+
+    bindClickable("[data-category]", el => setActiveCategory(el.dataset.category));
+    bindClickable("[data-news]", el => renderDetail(newsDetails[el.dataset.news]));
+    document.getElementById("dashboardSearch").addEventListener("input", event => {
+      runDashboardSearch(event.target.value);
+    });
+
+    renderCalendar();
+    renderDetail(details.process);
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir \"D:\\\\my\" /a)",
+      "PowerShell(New-Item *)",
+      "mcp__playwright__browser_navigate",
+      "Bash(python -m http.server 8765)",
+      "PowerShell(Start-Process python -ArgumentList \"-m\", \"http.server\", \"8765\" -WorkingDirectory \"D:\\\\my\\\\_workspace\" -WindowStyle Hidden)",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_click",
+      "mcp__playwright__browser_snapshot",
+      "PowerShell(chcp *)"
+    ]
+  }
+}

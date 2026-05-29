@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CEO/CVO Operating Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #667085;
+      --line: #d9e0ea;
+      --red: #b42318;
+      --red-bg: #fff1f0;
+      --amber: #b54708;
+      --amber-bg: #fff7e6;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --blue: #175cd3;
+      --blue-bg: #eff4ff;
+      --violet: #6941c6;
+      --violet-bg: #f4f3ff;
+      --slate: #344054;
+      --shadow: 0 12px 28px rgba(16, 24, 40, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+    }
+
+    aside {
+      background: #111827;
+      color: #fff;
+      padding: 22px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 24px;
+    }
+    .brand strong { font-size: 18px; }
+    .brand span { color: #aab3c2; font-size: 12px; }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+    .nav button {
+      width: 100%;
+      border: 0;
+      color: #d0d5dd;
+      background: transparent;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .nav button.active,
+    .nav button:hover {
+      background: #243044;
+      color: #fff;
+    }
+
+    .main {
+      padding: 22px;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .control {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      min-height: 38px;
+      border-radius: 6px;
+      padding: 0 12px;
+      color: var(--slate);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(128px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 96px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+    }
+    .kpi .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .kpi .value {
+      display: block;
+      font-size: 28px;
+      font-weight: 750;
+      line-height: 1;
+    }
+    .kpi .hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, .65fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .three {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+    }
+    .panel + .panel { margin-top: 16px; }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .brief-list {
+      display: grid;
+      gap: 10px;
+    }
+    .brief-card {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfe;
+    }
+    .rank {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      font-weight: 800;
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+    .brief-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    .brief-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .score {
+      min-width: 54px;
+      text-align: center;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-weight: 750;
+      font-size: 13px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 23px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .tag.red { color: var(--red); background: var(--red-bg); }
+    .tag.amber { color: var(--amber); background: var(--amber-bg); }
+    .tag.green { color: var(--green); background: var(--green-bg); }
+    .tag.blue { color: var(--blue); background: var(--blue-bg); }
+    .tag.violet { color: var(--violet); background: var(--violet-bg); }
+    .tag.gray { color: var(--slate); background: #eef2f6; }
+
+    .decision-list,
+    .agenda-list,
+    .person-list {
+      display: grid;
+      gap: 9px;
+    }
+    .decision {
+      border-left: 4px solid var(--red);
+      background: var(--red-bg);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .decision h3,
+    .agenda h3,
+    .person h3 {
+      margin: 0 0 5px;
+      font-size: 14px;
+    }
+    .decision p,
+    .agenda p,
+    .person p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .calendar {
+      display: grid;
+      gap: 10px;
+    }
+    .calendar-head {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .day {
+      min-height: 96px;
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px;
+      display: grid;
+      align-content: start;
+      gap: 6px;
+    }
+    .day.dim { opacity: .42; }
+    .day.today {
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px var(--blue);
+    }
+    .date-num {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .event {
+      border-radius: 5px;
+      padding: 5px 6px;
+      font-size: 11px;
+      line-height: 1.25;
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid #c7d7fe;
+    }
+    .event.high {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #fecdca;
+    }
+    .event.warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: #fedf89;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .lane {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 280px;
+      padding: 10px;
+    }
+    .lane h3 {
+      margin: 0 0 10px;
+      color: var(--slate);
+      font-size: 13px;
+    }
+    .task-chip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+    }
+    .task-chip b {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+    .task-chip span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12px;
+      z-index: 1;
+    }
+    tr:last-child td { border-bottom: 0; }
+
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      color: var(--muted);
+      background: #fbfcfe;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+      }
+      .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .nav button { text-align: center; }
+      .layout, .three { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .timeline { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .main { padding: 14px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brief-card { grid-template-columns: 36px 1fr; }
+      .brief-card .score { grid-column: 2; width: fit-content; }
+      .calendar-grid, .calendar-head { grid-template-columns: 1fr; }
+      .day.dim { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>CEO Control Tower</strong>
+        <span>2026-05-23 · Live Sheet 기반</span>
+      </div>
+      <nav class="nav" aria-label="대시보드 보기">
+        <button class="active" data-view="overview">오늘</button>
+        <button data-view="calendar">일정표</button>
+        <button data-view="process">진행과정</button>
+        <button data-view="people">사람별 병목</button>
+        <button data-view="decisions">결정사항</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1>대표 운영 대시보드</h1>
+          <div class="subtitle">엑셀은 데이터 저장소로 두고, 이 화면은 오늘 움직일 순서를 보여줍니다.</div>
+        </div>
+        <div class="controls">
+          <select id="ownerFilter" class="control" aria-label="담당자 필터"></select>
+          <select id="riskFilter" class="control" aria-label="리스크 필터">
+            <option value="all">전체 리스크</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+          </select>
+        </div>
+      </div>
+
+      <section id="overview" class="section active">
+        <div class="kpis" id="kpis"></div>
+        <div class="layout">
+          <div>
+            <div class="panel">
+              <h2>오늘 대표가 먼저 볼 Top 5</h2>
+              <div class="brief-list" id="topList"></div>
+            </div>
+            <div class="panel">
+              <h2>진행 단계 보드</h2>
+              <div class="timeline" id="stageBoard"></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <h2>오늘 결정할 것</h2>
+              <div class="decision-list" id="decisionList"></div>
+            </div>
+            <div class="panel">
+              <h2>오늘 일정/운영 알림</h2>
+              <div class="agenda-list" id="agendaList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="calendar" class="section">
+        <div class="layout">
+          <div class="panel">
+            <h2>일정표 · 2026년 5월</h2>
+            <div class="calendar">
+              <div class="calendar-head">
+                <div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div><div>일</div>
+              </div>
+              <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <h2>일정 데이터 상태</h2>
+              <div class="empty">
+                현재 연결된 데이터에는 실제 개인 캘린더 일정이 없습니다. 대신 확정 마감일, 대표 결정 예정, 마감일 확정 필요 업무를 일정표에 임시 배치했습니다. Gmail 일정 초대와 Calendar 커넥터가 붙으면 이 영역이 진짜 일정표가 됩니다.
+              </div>
+            </div>
+            <div class="panel">
+              <h2>마감일 확정 필요</h2>
+              <div class="agenda-list" id="missingDueList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="process" class="section">
+        <div class="panel">
+          <h2>업무 진행과정</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>업무</th><th>담당자</th><th>단계</th><th>개입도</th><th>리스크</th><th>다음 행동</th><th>막힌 이유</th>
+                </tr>
+              </thead>
+              <tbody id="taskRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="people" class="section">
+        <div class="three" id="peopleCards"></div>
+      </section>
+
+      <section id="decisions" class="section">
+        <div class="panel">
+          <h2>HITL 승인 필요 항목</h2>
+          <div class="decision-list" id="allDecisionList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tasks = [
+      { id:"T001", task:"GIS 측 개발비 부담 및 통신 개발 협의 방향 정리", owner:"심재준 팀장", due:"", stage:"Planning", involvement:0, priority:"High", risk:"High", next:"GIS 측 협조자, 협의 목표일, 다음 협의 범위 확정", blocker:"마감일 미확인, KPI 미정, 협조자 미확인", evidence:"보고없음" },
+      { id:"T002", task:"다음 GIS 협의 범위 확정", owner:"심재준 팀장", due:"", stage:"Planning", involvement:0, priority:"High", risk:"High", next:"GIS 측 협조자, 협의 목표일, 다음 협의 범위 확정", blocker:"T001 완료 후 착수, 마감일/KPI 미정", evidence:"보고없음" },
+      { id:"T003", task:"화면설계서 작성 범위 및 우선순위 정리", owner:"양은혜 책임", due:"", stage:"Executing", involvement:2, priority:"Medium", risk:"Medium", next:"남은 화면 수, 우선순위, 완료 기준 확정", blocker:"마감일 미기재, KPI 미정", evidence:"완료율 36%, 화면 설계서 보고" },
+      { id:"T004", task:"밀린 화면설계서 항목 작성 재개 및 완료", owner:"양은혜 책임", due:"", stage:"Executing", involvement:1, priority:"Medium", risk:"Medium", next:"남은 화면 수, 우선순위, 완료 기준 확정", blocker:"밀린 항목 수와 완료 기준 미확인", evidence:"진행 보고 있으나 직접 기준 부족" },
+      { id:"T005", task:"정부지원사업/로봇 실증사업 경험 재사용 체크리스트 작성", owner:"김수연 이사", due:"", stage:"Executing", involvement:1, priority:"Medium", risk:"Medium", next:"체크리스트 항목 수와 적용 사업 범위 확정", blocker:"체크리스트 산출물 직접 보고 없음", evidence:"정부지원사업 성과 보고" },
+      { id:"T006", task:"퓨처릭스 2026 상반기 매출 5억 달성", owner:"박대성 대표", due:"2026-06-30", stage:"Executing", involvement:3, priority:"High", risk:"Medium", next:"매출 인정 기준과 상반기 마감일 승인", blocker:"정확 마감일 확인 필요", evidence:"정부지원사업 누적 12억 확보" },
+      { id:"T007", task:"EXtra_mile 메뉴 확정", owner:"김수연 이사", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"메뉴 개수 KPI와 마감일 확정", blocker:"마감일/KPI 미정", evidence:"메뉴 개발 활동" },
+      { id:"T008", task:"EXtra_mile 운영 매뉴얼 구축", owner:"김수연 이사", due:"", stage:"Planning", involvement:0, priority:"Medium", risk:"Medium", next:"매뉴얼 범위와 마감일 확정", blocker:"T007 후속, 직접 보고 없음", evidence:"후속 업무" },
+      { id:"T009", task:"로봇 기술 IP 확보", owner:"심재준 팀장", due:"", stage:"Executing", involvement:2, priority:"Medium", risk:"Medium", next:"목표 IP 건수와 마감일 확정", blocker:"목표 IP 건수 없음", evidence:"특허 2건 등록, IP 출원 신청" },
+      { id:"T010", task:"산가측정 특허 출원", owner:"심재준 팀장", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"특허 출원 목표일 확정", blocker:"마감일 미확인", evidence:"특허 IP 출원 신청" },
+      { id:"T011", task:"온도세팅 특허 출원", owner:"심재준 팀장", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"특허 출원 목표일 확정", blocker:"마감일 미확인", evidence:"특허 IP 출원 신청" },
+      { id:"T012", task:"산학협력 구축", owner:"심재준 팀장", due:"", stage:"Planning", involvement:0, priority:"Medium", risk:"Medium", next:"협력 기관 수 KPI와 대상 기관 확정", blocker:"직접 연결 보고 없음", evidence:"보고 없음" },
+      { id:"T013", task:"AISC 시스템 MVP 개발", owner:"양은혜 책임", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"MVP 기능 범위와 마감일 확정", blocker:"MVP 기능 범위 정량 기준 없음", evidence:"AI 기능 구조 설계서, 시스템 테스트" },
+      { id:"T014", task:"AI 에이전트 기반 전용 로봇 개발", owner:"박대성 대표", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"시제품 기능 범위와 마감일 확정", blocker:"시제품 수/기능 범위 기준 없음", evidence:"프랜차이즈 AI 에이전트 협력" },
+      { id:"T015", task:"자동화 조리 표준 매뉴얼 구축", owner:"김진용 수석", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"매뉴얼 페이지/메뉴 종류 KPI 확정", blocker:"마감일/KPI 미정", evidence:"메뉴 개발, 장비 벤치마킹" },
+      { id:"T016", task:"AISC 시스템 CI/CD 배포 환경 구축", owner:"김명회 책임", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"배포 파이프라인 단계 KPI 확정", blocker:"마감일/KPI 미정", evidence:"CI/CD 배포 환경 구축" },
+      { id:"T017", task:"AISC 시스템 협업 아키텍처 수립", owner:"김명회 책임", due:"", stage:"Executing", involvement:3, priority:"Medium", risk:"Medium", next:"아키텍처 완료 기준 확정", blocker:"마감일/KPI 미정", evidence:"협업 아키텍처 수립" },
+      { id:"T018", task:"담당자/마감일 누락 77건 정비", owner:"[확인필요]", due:"", stage:"Planning", involvement:0, priority:"High", risk:"High", next:"정비 담당자와 완료일 지정", blocker:"담당자 미지정, 마감일 미확인", evidence:"전사 집계: 마감일 누락 77건" }
+    ];
+
+    const recommendations = [
+      { rank:1, id:"T001", title:"GIS 측 개발비 부담 및 통신 개발 협의 방향 정리", score:98, reason:"High risk / 개입도 0 / 마감일·KPI·협조자 미확인", next:"GIS 측 협조자, 협의 목표일, 다음 협의 범위 확정" },
+      { rank:2, id:"T002", title:"다음 GIS 협의 범위 확정", score:98, reason:"High risk / 개입도 0 / T001 후속", next:"GIS 측 협조자, 협의 목표일, 다음 협의 범위 확정" },
+      { rank:3, id:"T018", title:"담당자/마감일 누락 77건 정비", score:96, reason:"전사 추적 체계의 핵심 병목", next:"정비 담당자와 완료일 지정" },
+      { rank:4, id:"T006", title:"상반기 매출 5억 달성", score:83, reason:"대표 목표이며 기준일/매출 인정 기준 확인 필요", next:"매출 인정 기준 승인" },
+      { rank:5, id:"T009", title:"로봇 기술 IP 확보", score:83, reason:"로봇 전략 연관도 높고 KPI/마감일 미정", next:"목표 IP 건수와 마감일 확정" }
+    ];
+
+    const decisions = [
+      { title:"T001/T002 GIS 협의 기준 확정", detail:"개발비 부담, 통신 협의 목표일, GIS 측 협조자를 정해야 합니다.", due:"오늘", level:"red" },
+      { title:"T018 데이터 정비 담당자 지정", detail:"77건 마감일 누락 정비의 실행 담당자와 완료일이 필요합니다.", due:"오늘", level:"red" },
+      { title:"마감일 일괄 확정 방식 결정", detail:"담당자별 입력으로 갈지, 대표 검토 회의에서 일괄 확정할지 정해야 합니다.", due:"이번 주", level:"amber" },
+      { title:"화면설계서 완료 기준 확정", detail:"남은 화면 수, 기능 단위, MVP 범위 중 기준을 선택해야 합니다.", due:"이번 주", level:"amber" },
+      { title:"KR 업무 KPI 정량화", detail:"산출물 개수와 날짜 기준을 부여해야 완료 판정이 가능합니다.", due:"이번 주", level:"amber" }
+    ];
+
+    const people = [
+      { name:"심재준 팀장", total:6, high:2, medium:4, active:3, stuck:"GIS 2건 미시작, IP/KR 마감일 미정", action:"GIS 협의 목표일 지정" },
+      { name:"양은혜 책임", total:3, high:0, medium:3, active:3, stuck:"화면설계서 완료 기준과 남은 항목 수 미확정", action:"완료 기준 확정" },
+      { name:"김수연 이사", total:3, high:0, medium:3, active:2, stuck:"체크리스트 산출물 직접 보고 부족", action:"체크리스트 범위 확정" },
+      { name:"박대성 대표", total:2, high:0, medium:2, active:2, stuck:"매출 인정 기준, 로봇 개발 범위 미정", action:"대표 결정 필요" },
+      { name:"김진용 수석", total:1, high:0, medium:1, active:1, stuck:"조리 매뉴얼 KPI 미정", action:"매뉴얼 단위 확정" },
+      { name:"김명회 책임", total:2, high:0, medium:2, active:2, stuck:"CI/CD와 아키텍처 완료 기준 미정", action:"기능 범위 확정" },
+      { name:"[확인필요]", total:1, high:1, medium:0, active:0, stuck:"T018 책임자 없음", action:"담당자 지정" }
+    ];
+
+    const calendarEvents = [
+      { date:"2026-05-23", title:"Live 대시보드 이관", type:"info" },
+      { date:"2026-05-24", title:"GIS 협의 기준 결정", type:"high" },
+      { date:"2026-05-24", title:"T018 정비 담당자 지정", type:"high" },
+      { date:"2026-05-26", title:"마감일 일괄 확정 방식", type:"warn" },
+      { date:"2026-05-29", title:"화면설계서 완료 기준", type:"warn" },
+      { date:"2026-06-30", title:"상반기 매출 5억 기준일", type:"warn" }
+    ];
+
+    const state = { view:"overview", owner:"all", risk:"all" };
+
+    function riskTag(risk) {
+      if (risk === "High") return '<span class="tag red">High</span>';
+      if (risk === "Medium") return '<span class="tag amber">Medium</span>';
+      return '<span class="tag green">Low</span>';
+    }
+
+    function stageLabel(stage) {
+      return {
+        Planning:"계획/미시작",
+        Executing:"실행중",
+        Review:"검토",
+        Done:"완료",
+        Blocked:"막힘"
+      }[stage] || stage;
+    }
+
+    function filteredTasks() {
+      return tasks.filter(t =>
+        (state.owner === "all" || t.owner === state.owner) &&
+        (state.risk === "all" || t.risk === state.risk)
+      );
+    }
+
+    function renderKpis() {
+      const missingDue = tasks.filter(t => !t.due).length;
+      const high = tasks.filter(t => t.risk === "High").length;
+      const lowInvolve = tasks.filter(t => t.involvement <= 1).length;
+      const planning = tasks.filter(t => t.stage === "Planning").length;
+      const executing = tasks.filter(t => t.stage === "Executing").length;
+      const hitl = tasks.filter(t => t.blocker || t.risk === "High").length;
+      const data = [
+        ["18", "전체 업무", "Live 시트 이관 완료"],
+        [high, "고위험", "대표 개입 필요"],
+        [missingDue, "마감일 미정", "일정표가 비는 원인"],
+        [lowInvolve, "개입도 낮음", "0~1점 업무"],
+        [executing, "실행중", "대부분 기준 미정"],
+        [hitl, "HITL", "사람 승인 필요"]
+      ];
+      document.getElementById("kpis").innerHTML = data.map(([v,l,h]) => `
+        <div class="kpi"><div class="label">${l}</div><span class="value">${v}</span><div class="hint">${h}</div></div>
+      `).join("");
+    }
+
+    function renderTopList() {
+      document.getElementById("topList").innerHTML = recommendations.map(item => `
+        <article class="brief-card">
+          <div class="rank">${item.rank}</div>
+          <div>
+            <h3>${item.title}</h3>
+            <p>${item.reason}</p>
+            <p><strong>다음 행동:</strong> ${item.next}</p>
+          </div>
+          <div class="score">${item.score}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderDecisions() {
+      const html = decisions.map(d => `
+        <article class="decision">
+          <h3>${d.title} <span class="tag ${d.level}">${d.due}</span></h3>
+          <p>${d.detail}</p>
+        </article>
+      `).join("");
+      document.getElementById("decisionList").innerHTML = html;
+      document.getElementById("allDecisionList").innerHTML = html;
+    }
+
+    function renderAgenda() {
+      const items = [
+        { title:"실제 개인 캘린더 미연동", detail:"현재는 Gmail 일정성 메일과 수동 입력으로 보강해야 합니다." },
+        { title:"마감일 미정 17건", detail:"일정표가 비어 보이는 가장 큰 이유입니다. 먼저 마감일 확정이 필요합니다." },
+        { title:"매일 8시 자동 브리핑", detail:"Live 시트 기준으로 이메일, 요청, 로봇 뉴스를 함께 브리핑하도록 설정되어 있습니다." }
+      ];
+      document.getElementById("agendaList").innerHTML = items.map(i => `
+        <article class="agenda"><h3>${i.title}</h3><p>${i.detail}</p></article>
+      `).join("");
+    }
+
+    function renderStageBoard() {
+      const lanes = [
+        ["Planning", "계획/미시작"],
+        ["Executing", "실행중"],
+        ["Review", "검토"],
+        ["Blocked", "막힘"],
+        ["Done", "완료"]
+      ];
+      document.getElementById("stageBoard").innerHTML = lanes.map(([key, label]) => {
+        const laneTasks = filteredTasks().filter(t => t.stage === key || (key === "Blocked" && t.risk === "High"));
+        return `
+          <div class="lane">
+            <h3>${label} · ${laneTasks.length}</h3>
+            ${laneTasks.slice(0, 5).map(t => `
+              <div class="task-chip">
+                <b>${t.id} ${t.task}</b>
+                <span>${t.owner} · 개입도 ${t.involvement} · ${t.next}</span>
+              </div>
+            `).join("") || '<div class="empty">해당 업무 없음</div>'}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTaskRows() {
+      document.getElementById("taskRows").innerHTML = filteredTasks().map(t => `
+        <tr>
+          <td><strong>${t.id}</strong></td>
+          <td>${t.task}</td>
+          <td>${t.owner}</td>
+          <td><span class="tag blue">${stageLabel(t.stage)}</span></td>
+          <td><span class="tag ${t.involvement <= 1 ? "red" : t.involvement === 2 ? "amber" : "green"}">${t.involvement}/5</span></td>
+          <td>${riskTag(t.risk)}</td>
+          <td>${t.next}</td>
+          <td>${t.blocker || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderPeople() {
+      document.getElementById("peopleCards").innerHTML = people.map(p => `
+        <article class="panel person">
+          <h2>${p.name}</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <span class="tag blue">총 ${p.total}</span>
+            <span class="tag red">High ${p.high}</span>
+            <span class="tag amber">Medium ${p.medium}</span>
+          </div>
+          <h3>병목</h3>
+          <p>${p.stuck}</p>
+          <h3 style="margin-top:12px;">대표 액션</h3>
+          <p>${p.action}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      const cells = [];
+      for (let d = 28; d <= 30; d++) cells.push({ day:d, dim:true, month:"04" });
+      for (let d = 1; d <= 31; d++) cells.push({ day:d, dim:false, month:"05" });
+      for (let d = 1; d <= 1; d++) cells.push({ day:d, dim:true, month:"06" });
+      grid.innerHTML = cells.map(c => {
+        const date = `2026-${c.month}-${String(c.day).padStart(2, "0")}`;
+        const events = calendarEvents.filter(e => e.date === date);
+        return `
+          <div class="day ${c.dim ? "dim" : ""} ${date === "2026-05-23" ? "today" : ""}">
+            <div class="date-num">${c.month}.${String(c.day).padStart(2, "0")}</div>
+            ${events.map(e => `<div class="event ${e.type}">${e.title}</div>`).join("")}
+          </div>
+        `;
+      }).join("");
+      document.getElementById("missingDueList").innerHTML = tasks.filter(t => !t.due).slice(0, 8).map(t => `
+        <article class="agenda">
+          <h3>${t.id} ${t.task}</h3>
+          <p>${t.owner} · ${t.next}</p>
+        </article>
+      `).join("");
+    }
+
+    function setupFilters() {
+      const owners = ["all", ...Array.from(new Set(tasks.map(t => t.owner)))];
+      document.getElementById("ownerFilter").innerHTML = owners.map(o => `<option value="${o}">${o === "all" ? "전체 담당자" : o}</option>`).join("");
+      document.getElementById("ownerFilter").addEventListener("change", e => {
+        state.owner = e.target.value;
+        renderStageBoard();
+        renderTaskRows();
+      });
+      document.getElementById("riskFilter").addEventListener("change", e => {
+        state.risk = e.target.value;
+        renderStageBoard();
+        renderTaskRows();
+      });
+    }
+
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        document.getElementById(button.dataset.view).classList.add("active");
+      });
+    });
+
+    setupFilters();
+    renderKpis();
+    renderTopList();
+    renderDecisions();
+    renderAgenda();
+    renderStageBoard();
+    renderTaskRows();
+    renderPeople();
+    renderCalendar();
+  </script>
+</body>
+</html>

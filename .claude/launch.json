@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "7788", "--directory", "D:/my/_workspace"],
+      "port": 7788
+    },
+    {
+      "name": "업무추적대시보드",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "7789", "--directory", "D:/my"],
+      "port": 7789
+    }
+  ]
+}

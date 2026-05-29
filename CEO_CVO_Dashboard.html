@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEO/CVO Executive Dashboard — 퓨처릭스</title>
+<style>
+  :root {
+    --bg: #f0f2f7;
+    --surface: #ffffff;
+    --ink: #1a2035;
+    --muted: #7a849a;
+    --line: #e2e8f2;
+    --purple: #7c4dbd;
+    --purple-lt: #ede8f9;
+    --orange: #e8954a;
+    --orange-lt: #fdf3e8;
+    --blue: #3f7fd4;
+    --blue-lt: #e8f0fb;
+    --green: #2fa876;
+    --green-lt: #e6f7f1;
+    --red: #d94444;
+    --red-lt: #fdeaea;
+    --yellow: #d4a017;
+    --yellow-lt: #fdf6e3;
+    --shadow: 0 4px 16px rgba(20,30,60,.10);
+    --soft: 0 2px 8px rgba(20,30,60,.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 6px rgba(20,30,60,.08);
+    display: flex; align-items: center; gap: 0;
+    height: 64px; padding: 0 28px;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .brand-hex {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg,#7c4dbd,#b35aa0);
+    clip-path: polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 900; font-size: 16px;
+  }
+  .brand-name { font-size: 17px; font-weight: 700; }
+  .brand-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .topbar-date { font-size: 13px; color: var(--muted); margin-right: 24px; }
+  .topbar-score {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--yellow-lt); border: 1px solid #e8d47a;
+    border-radius: 20px; padding: 4px 14px;
+    font-size: 12px; font-weight: 600; color: var(--yellow);
+  }
+  .topbar-score span { font-size: 16px; font-weight: 800; color: #b8860b; }
+  .refresh-btn {
+    margin-left: 16px;
+    background: var(--purple-lt); border: none;
+    border-radius: 8px; padding: 7px 16px;
+    font-size: 12px; font-weight: 600; color: var(--purple);
+    cursor: pointer; transition: background .15s;
+  }
+  .refresh-btn:hover { background: #ddd6f5; }
+
+  /* ── LAYOUT ── */
+  .page { display: grid; grid-template-columns: 260px 1fr 300px; gap: 20px; padding: 24px 28px; max-width: 1540px; margin: 0 auto; }
+
+  /* ── SIDEBAR LEFT ── */
+  .sidebar-left { display: flex; flex-direction: column; gap: 14px; }
+  .sidebar-right { display: flex; flex-direction: column; gap: 14px; }
+
+  /* ── CARD ── */
+  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--soft); overflow: hidden; }
+  .card-head {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-head .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px;
+  }
+  .card-body { padding: 14px 18px; }
+
+  /* ── METRIC TILES ── */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 0; }
+  .metric {
+    background: var(--surface); border-radius: var(--radius); box-shadow: var(--soft);
+    padding: 18px 16px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .metric-val { font-size: 32px; font-weight: 800; line-height: 1; }
+  .metric-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .m-purple .metric-val { color: var(--purple); }
+  .m-orange .metric-val { color: var(--orange); }
+  .m-red    .metric-val { color: var(--red); }
+  .m-green  .metric-val { color: var(--green); }
+
+  /* ── QUADRANT ── */
+  .quadrant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quad {
+    background: var(--surface); border-radius: var(--radius); box-shadow: var(--soft);
+    overflow: hidden;
+  }
+  .quad-head {
+    padding: 10px 14px; font-size: 11px; font-weight: 800; letter-spacing: .5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .quad-head .icon { font-size: 16px; }
+  .quad-head .cnt {
+    margin-left: auto; font-size: 16px; font-weight: 900;
+  }
+  .quad-body { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .quad-item {
+    font-size: 12px; line-height: 1.4; padding: 6px 9px;
+    background: var(--bg); border-radius: 6px;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .quad-item .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+
+  .q-decide .quad-head { background: #fdeaea; color: #b03030; }
+  .q-intervene .quad-head { background: #fdf3e8; color: #c07020; }
+  .q-delegate .quad-head { background: #e8f0fb; color: #2a5faa; }
+  .q-verify .quad-head { background: #fdf6e3; color: #8a6010; }
+
+  /* ── TASK TABLE ── */
+  .task-table { width: 100%; border-collapse: collapse; }
+  .task-table th {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+    color: var(--muted); padding: 10px 12px 8px; text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  .task-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .task-table tr:last-child td { border-bottom: none; }
+  .task-table tr:hover td { background: #f8f9fd; }
+
+  .task-id { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .task-name { font-size: 13px; font-weight: 600; }
+  .task-sub { font-size: 11px; color: var(--muted); }
+
+  .tag {
+    display: inline-block; font-size: 10px; font-weight: 700; border-radius: 5px;
+    padding: 2px 8px; white-space: nowrap;
+  }
+  .tag-red    { background: var(--red-lt);    color: var(--red); }
+  .tag-yellow { background: var(--yellow-lt); color: var(--yellow); }
+  .tag-green  { background: var(--green-lt);  color: var(--green); }
+  .tag-blue   { background: var(--blue-lt);   color: var(--blue); }
+  .tag-purple { background: var(--purple-lt); color: var(--purple); }
+  .tag-gray   { background: #f0f2f7;          color: var(--muted); }
+
+  .progress-bar { width: 90px; height: 7px; background: var(--line); border-radius: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; transition: width .3s; }
+
+  /* ── PEOPLE CARD ── */
+  .person-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .person-row:last-child { border-bottom: none; }
+  .person-name { font-size: 13px; font-weight: 700; }
+  .person-meta { font-size: 11px; color: var(--muted); display: flex; gap: 12px; }
+  .person-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .person-bar { flex: 1; height: 6px; background: var(--line); border-radius: 10px; overflow: hidden; }
+  .person-fill { height: 100%; border-radius: 10px; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+  /* ── DECISION LIST ── */
+  .decision-item {
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .decision-item:last-child { border-bottom: none; }
+  .decision-num { font-size: 10px; font-weight: 800; color: var(--purple); }
+  .decision-title { font-size: 12px; font-weight: 700; }
+  .decision-opts { font-size: 11px; color: var(--muted); }
+
+  /* ── BRIEFING CARD ── */
+  .brief-section { margin-bottom: 12px; }
+  .brief-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--purple); margin-bottom: 6px; }
+  .brief-item { font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
+  .brief-item:last-child { border-bottom: none; }
+  .brief-icon { font-size: 14px; flex-shrink: 0; }
+
+  /* ── ALERT BANNER ── */
+  .alert {
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 12px; display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .alert-red    { background: var(--red-lt);    border-left: 3px solid var(--red); }
+  .alert-yellow { background: var(--yellow-lt); border-left: 3px solid var(--yellow); }
+  .alert-green  { background: var(--green-lt);  border-left: 3px solid var(--green); }
+  .alert-icon { font-size: 16px; flex-shrink: 0; }
+  .alert-text strong { font-weight: 700; display: block; margin-bottom: 2px; }
+
+  /* ── RISK BADGE ── */
+  .risk-icon { font-size: 15px; }
+
+  /* ── SECTION HEADING ── */
+  .section-heading {
+    grid-column: 1 / -1;
+    font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--muted); padding: 4px 0 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+  /* ── TABS ── */
+  .tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--line); padding: 0 18px; }
+  .tab {
+    padding: 10px 16px; font-size: 12px; font-weight: 700; cursor: pointer;
+    color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s;
+  }
+  .tab.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── SCORE RING ── */
+  .score-ring { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+  .ring-svg { flex-shrink: 0; }
+  .ring-info .val { font-size: 24px; font-weight: 900; color: var(--yellow); }
+  .ring-info .lbl { font-size: 11px; color: var(--muted); }
+
+  /* ── RECOMMENDATION SCORE ── */
+  .rec-score {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    font-size: 12px; font-weight: 900; color: #fff; flex-shrink: 0;
+  }
+  .rec-score.high   { background: var(--red); }
+  .rec-score.medium { background: var(--orange); }
+  .rec-score.low    { background: var(--blue); }
+
+  .rec-row {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 0; border-bottom: 1px solid var(--line);
+  }
+  .rec-row:last-child { border-bottom: none; }
+  .rec-body { flex: 1; }
+  .rec-title { font-size: 12px; font-weight: 700; }
+  .rec-meta  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SMALL CHIPS ── */
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+    background: var(--purple-lt); color: var(--purple);
+  }
+
+  /* ── INVOLVEMENT METER ── */
+  .involvement { display: flex; gap: 3px; align-items: center; }
+  .inv-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--line); transition: background .2s;
+  }
+  .inv-dot.filled { background: var(--purple); }
+  .inv-dot.warn   { background: var(--red); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-hex">F</div>
+    <div>
+      <div class="brand-name">퓨처릭스 CEO/CVO 대시보드</div>
+      <div class="brand-sub">CEO/CVO Executive Operating Harness v2</div>
+    </div>
+  </div>
+  <div class="topbar-date" id="live-date">—</div>
+  <div class="topbar-score">
+    정합성 점수 <span>67</span>/100
+  </div>
+  <button class="refresh-btn" onclick="location.reload()">⟳ 새로고침</button>
+</header>
+
+<div class="page">
+
+  <!-- ─── ROW 1: METRICS ─── -->
+  <div class="section-heading" style="grid-column:1/-1">업무 현황 개요</div>
+
+  <div class="metrics" style="grid-column:1/-1">
+    <div class="metric m-purple">
+      <div class="metric-val">18</div>
+      <div class="metric-label">전체 업무</div>
+      <div class="metric-sub">T001 — T018</div>
+    </div>
+    <div class="metric m-orange">
+      <div class="metric-val">12</div>
+      <div class="metric-label">진행중</div>
+      <div class="metric-sub">완료 0 · 미시작 6</div>
+    </div>
+    <div class="metric m-red">
+      <div class="metric-val">17</div>
+      <div class="metric-label">마감일 미지정</div>
+      <div class="metric-sub">실질 리스크 — 측정 불능</div>
+    </div>
+    <div class="metric m-green">
+      <div class="metric-val">7</div>
+      <div class="metric-label">대표 결정 필요</div>
+      <div class="metric-sub">즉시 처리 권장</div>
+    </div>
+  </div>
+
+  <!-- ─── SIDEBAR LEFT ─── -->
+  <div class="sidebar-left">
+
+    <!-- RECOMMENDATION RANKER -->
+    <div class="card">
+      <div class="card-head">
+        추천 점수 Top 5
+        <span class="badge tag-purple">RANKED</span>
+      </div>
+      <div class="card-body" style="padding:12px 16px;">
+        <div class="rec-row">
+          <div class="rec-score high">91</div>
+          <div class="rec-body">
+            <div class="rec-title">T018 — 담당자/마감일 누락 정비</div>
+            <div class="rec-meta">담당자 미지정 · 차단 결함 · 정합성 운영 중단 위험</div>
+          </div>
+        </div>
+        <div class="rec-row">
+          <div class="rec-score high">89</div>
+          <div class="rec-body">
+            <div class="rec-title">T001 — GIS 개발비 부담 협의</div>
+            <div class="rec-meta">우선순위 높음 · 미시작 · 외부 의존 · 마감일 없음</div>
+          </div>
+        </div>
+        <div class="rec-row">
+          <div class="rec-score high">86</div>
+          <div class="rec-body">
+            <div class="rec-title">T003 — 화면설계서 범위·우선순위</div>
+            <div class="rec-meta">대표 컨펌 필요 · 진행 정체 36% · 병목 담당자</div>
+          </div>
+        </div>
+        <div class="rec-row">
+          <div class="rec-score medium">76</div>
+          <div class="rec-body">
+            <div class="rec-title">T006 — 매출 5억 달성 (D-38)</div>
+            <div class="rec-meta">유일 마감일 확정 항목 · 진행률 50% · 마일스톤 미수립</div>
+          </div>
+        </div>
+        <div class="rec-row">
+          <div class="rec-score medium">72</div>
+          <div class="rec-body">
+            <div class="rec-title">T009 — 로봇 기술 IP 확보</div>
+            <div class="rec-meta">특허 2건 등록 보고 ≠ 진행중 상태 불일치</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA INTEGRITY -->
+    <div class="card">
+      <div class="card-head">
+        데이터 정합성
+        <span class="badge tag-yellow">67/100</span>
+      </div>
+      <div class="card-body" style="padding:12px 16px;">
+        <div class="score-ring">
+          <svg class="ring-svg" viewBox="0 0 70 70" width="60" height="60">
+            <circle cx="35" cy="35" r="28" fill="none" stroke="#e2e8f2" stroke-width="7"/>
+            <circle cx="35" cy="35" r="28" fill="none" stroke="#d4a017" stroke-width="7"
+              stroke-dasharray="175.9" stroke-dashoffset="58" stroke-linecap="round"
+              transform="rotate(-90 35 35)"/>
+          </svg>
+          <div class="ring-info">
+            <div class="val">67</div>
+            <div class="lbl">전체 정합성</div>
+          </div>
+        </div>
+        <div style="margin-top:4px; display:flex; flex-direction:column; gap:6px;">
+          <div class="alert alert-red">
+            <span class="alert-icon">🔴</span>
+            <div class="alert-text"><strong>차단 결함 3건</strong>T018 담당자 없음 · T001/T002 마감일 없음 · T003/T004 마감일 없음</div>
+          </div>
+          <div class="alert alert-yellow">
+            <span class="alert-icon">🟡</span>
+            <div class="alert-text"><strong>주의 결함 7건</strong>보고-상태 불일치 5건 · KR 마감·KPI 미지정 11건</div>
+          </div>
+          <div class="alert alert-green">
+            <span class="alert-icon">✅</span>
+            <div class="alert-text"><strong>지시-업무 매핑 100%</strong>지시 17건 → 업무 18건 누락 없음</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROBOT NEWS -->
+    <div class="card">
+      <div class="card-head">로봇 산업 뉴스 <span class="badge tag-blue">WATCH</span></div>
+      <div class="card-body" style="padding:12px 16px; display:flex; flex-direction:column; gap:8px;">
+        <div class="brief-item">
+          <span class="brief-icon">🤖</span>
+          <div><strong style="font-size:11px;">조리 로봇 시장 확대</strong><br><span style="font-size:11px;color:var(--muted);">EXtra_mile 메뉴 확정(T007)과 직결 — 시장 진입 타이밍 검토 필요</span></div>
+        </div>
+        <div class="brief-item">
+          <span class="brief-icon">🏭</span>
+          <div><strong style="font-size:11px;">AI 에이전트 기반 자동화 가속</strong><br><span style="font-size:11px;color:var(--muted);">T014(전용 로봇 개발) 전략 연관도 높음 · 경쟁사 동향 모니터링 권장</span></div>
+        </div>
+        <div class="brief-item">
+          <span class="brief-icon">📋</span>
+          <div><strong style="font-size:11px;">정부지원 실증사업 공고</strong><br><span style="font-size:11px;color:var(--muted);">T005(체크리스트 작성) 완료 시 빠른 신청 가능 — 진행률 30% 주시</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── CENTER MAIN ─── -->
+  <div style="display:flex; flex-direction:column; gap:16px;">
+
+    <!-- TODAY QUADRANT -->
+    <div class="card">
+      <div class="card-head">오늘 대표가 먼저 볼 것 <span class="badge tag-red">2026-05-25</span></div>
+      <div class="card-body" style="padding:14px 16px;">
+        <div class="quadrant-grid">
+
+          <!-- 결정 -->
+          <div class="quad q-decide">
+            <div class="quad-head">
+              <span class="icon">⚡</span> 오늘 결정할 일
+              <span class="cnt" style="color:#d94444;">3</span>
+            </div>
+            <div class="quad-body">
+              <div class="quad-item">
+                <span class="dot" style="background:var(--red);"></span>
+                <div><strong>T018 담당자 배정</strong> — 누락 77건 정비 담당자 없음. 김수연 이사 vs 양은혜 책임 지금 결정</div>
+              </div>
+              <div class="quad-item">
+                <span class="dot" style="background:var(--red);"></span>
+                <div><strong>GIS 개발비 부담 방향</strong> (T001) — 외부 협의 착수 전 내부 방침 확정 필요</div>
+              </div>
+              <div class="quad-item">
+                <span class="dot" style="background:var(--red);"></span>
+                <div><strong>매출 5억 마감일</strong> (T006) — 6/30 확정 vs 9/30 조정. D-38 기준 마일스톤 즉시 수립</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 개입 -->
+          <div class="quad q-intervene">
+            <div class="quad-head">
+              <span class="icon">🔧</span> 오늘 개입할 일
+              <span class="cnt" style="color:#c07020;">2</span>
+            </div>
+            <div class="quad-body">
+              <div class="quad-item">
+                <span class="dot" style="background:var(--orange);"></span>
+                <div><strong>T003/T004 화면설계서 우선순위</strong> — 양은혜 책임 단독 결정 불가. 사업 방향 컨펌 직접 전달</div>
+              </div>
+              <div class="quad-item">
+                <span class="dot" style="background:var(--orange);"></span>
+                <div><strong>T009/T010/T011 특허 보고 불일치</strong> — "특허 2건 등록" ≠ 진행중 상태. 완료 여부 직접 확인</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 위임 -->
+          <div class="quad q-delegate">
+            <div class="quad-head">
+              <span class="icon">📤</span> 오늘 위임할 일
+              <span class="cnt" style="color:#2a5faa;">2</span>
+            </div>
+            <div class="quad-body">
+              <div class="quad-item">
+                <span class="dot" style="background:var(--blue);"></span>
+                <div><strong>T007 EXtra_mile 메뉴 확정</strong> — 김수연 이사에게 완전 위임 가능. 주간 보고로 추적</div>
+              </div>
+              <div class="quad-item">
+                <span class="dot" style="background:var(--blue);"></span>
+                <div><strong>T015 조리 표준 매뉴얼</strong> — 김진용 수석 주도, 대표 개입 불필요. 산출물 링크만 요청</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 확인 -->
+          <div class="quad q-verify">
+            <div class="quad-head">
+              <span class="icon">🔍</span> 오늘 확인할 일
+              <span class="cnt" style="color:#8a6010;">2</span>
+            </div>
+            <div class="quad-body">
+              <div class="quad-item">
+                <span class="dot" style="background:var(--yellow);"></span>
+                <div><strong>T013 AISC MVP "완료" 함의</strong> — 보고는 완료 함의, 시스템은 50% 진행중. 기준 불일치</div>
+              </div>
+              <div class="quad-item">
+                <span class="dot" style="background:var(--yellow);"></span>
+                <div><strong>T005 정부지원 자산화 범위</strong> — 사내 전용 vs 대외 공개 IP 포함 여부 방침 확인</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TASK TABLE -->
+    <div class="card">
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchTab('all', this)">전체 (18)</div>
+        <div class="tab" onclick="switchTab('risk', this)">🔴 고위험 (5)</div>
+        <div class="tab" onclick="switchTab('progress', this)">진행중 (12)</div>
+        <div class="tab" onclick="switchTab('pending', this)">미시작 (6)</div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="task-table">
+          <thead>
+            <tr>
+              <th style="width:56px;">ID</th>
+              <th>업무명</th>
+              <th style="width:90px;">담당자</th>
+              <th style="width:80px;">마감일</th>
+              <th style="width:70px;">상태</th>
+              <th style="width:110px;">진행률</th>
+              <th style="width:50px;">위험</th>
+              <th style="width:60px;">개입도</th>
+            </tr>
+          </thead>
+          <tbody id="task-tbody">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── SIDEBAR RIGHT ─── -->
+  <div class="sidebar-right">
+
+    <!-- DECISIONS -->
+    <div class="card">
+      <div class="card-head">대표 의사결정 필요 <span class="badge tag-red">7건</span></div>
+      <div class="card-body" style="padding:12px 16px; display:flex; flex-direction:column; gap:0;">
+        <div class="decision-item">
+          <div class="decision-num">D-01 · 🔴 즉시</div>
+          <div class="decision-title">T018 실행 담당자 배정</div>
+          <div class="decision-opts">A 김수연 이사 / B 양은혜 책임 / C 다음 주 회의</div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">D-02 · 🔴 즉시</div>
+          <div class="decision-title">GIS 협의 방향 (T001/T002)</div>
+          <div class="decision-opts">A 개발비 분담 제안 / B 자체 부담 / C 보류</div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">D-03 · 🔴 즉시</div>
+          <div class="decision-title">화면설계서 우선순위 (T003/T004)</div>
+          <div class="decision-opts">A AISC MVP 우선 / B 화면설계서 우선 / C 인력 분리</div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">D-04 · 🟡 이번 주</div>
+          <div class="decision-title">정부지원 자산화 범위 (T005)</div>
+          <div class="decision-opts">A 사내 전용 / B 대외 공개 IP 포함</div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">D-05 · 🔴 즉시</div>
+          <div class="decision-title">매출 5억 마감일 확정 (T006)</div>
+          <div class="decision-opts">A 6/30 확정 / B 9/30 조정</div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">D-06 · 🟡 이번 주</div>
+          <div class="decision-title">특허 등록 동일성 확인 (T009–T011)</div>
+          <div class="decision-opts">A 동일 → 완료 격상 / B 별건 → 별도 등록</div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">D-07 · 🟡 이번 주</div>
+          <div class="decision-title">KR 마감·KPI 일괄 수집 방식</div>
+          <div class="decision-opts">A 화요일 워크숍 / B 담당자별 개별 수집</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEOPLE LOAD -->
+    <div class="card">
+      <div class="card-head">담당자별 업무 부하 <span class="badge tag-orange">병목 2명</span></div>
+      <div class="card-body" style="padding:12px 16px;">
+        <div class="person-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="person-name">심재준 팀장 <span class="tag tag-red" style="margin-left:6px;">🔴 병목</span></div>
+            <span class="tag tag-red">6건</span>
+          </div>
+          <div class="person-meta"><span>진행 4</span><span>미시작 2</span><span>🔴 2 · 🟡 4</span></div>
+          <div class="person-bar-wrap">
+            <div class="person-bar"><div class="person-fill" style="width:85%;background:var(--red);"></div></div>
+            <span style="font-size:11px;color:var(--red);font-weight:700;">과부하</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">T001, T002(미시작·고위험) — GIS 협의 지연 핵심</div>
+        </div>
+        <div class="person-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="person-name">양은혜 책임 <span class="tag tag-red" style="margin-left:6px;">🔴 병목</span></div>
+            <span class="tag tag-red">3건</span>
+          </div>
+          <div class="person-meta"><span>진행 3</span><span>🔴 2 · 🟡 1</span></div>
+          <div class="person-bar-wrap">
+            <div class="person-bar"><div class="person-fill" style="width:75%;background:var(--red);"></div></div>
+            <span style="font-size:11px;color:var(--red);font-weight:700;">우선순위 충돌</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">T003/T004 화면설계 + T013 AISC MVP 겸직</div>
+        </div>
+        <div class="person-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="person-name">김수연 이사</div>
+            <span class="tag tag-yellow">3건</span>
+          </div>
+          <div class="person-meta"><span>진행 2</span><span>미시작 1</span><span>🔴 1 · 🟡 2</span></div>
+          <div class="person-bar-wrap">
+            <div class="person-bar"><div class="person-fill" style="width:55%;background:var(--yellow);"></div></div>
+            <span style="font-size:11px;color:var(--yellow);font-weight:700;">잠재 병목</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">시트 합산 37건 · 완료율 22%</div>
+        </div>
+        <div class="person-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="person-name">김명회 책임</div>
+            <span class="tag tag-blue">2건</span>
+          </div>
+          <div class="person-meta"><span>진행 2</span><span>🟡 2</span></div>
+          <div class="person-bar-wrap">
+            <div class="person-bar"><div class="person-fill" style="width:40%;background:var(--blue);"></div></div>
+            <span style="font-size:11px;color:var(--blue);font-weight:700;">정상</span>
+          </div>
+        </div>
+        <div class="person-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="person-name">박대성 대표</div>
+            <span class="tag tag-green">2건</span>
+          </div>
+          <div class="person-meta"><span>진행 2</span><span>🟢 1 · 🟡 1</span></div>
+          <div class="person-bar-wrap">
+            <div class="person-bar"><div class="person-fill" style="width:40%;background:var(--green);"></div></div>
+            <span style="font-size:11px;color:var(--green);font-weight:700;">정상</span>
+          </div>
+        </div>
+        <div class="person-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="person-name">미지정 <span class="tag tag-red" style="margin-left:6px;">담당자 없음</span></div>
+            <span class="tag tag-red">1건</span>
+          </div>
+          <div class="person-meta"><span>T018 — 즉시 배정 필요</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ── DATE ──
+document.getElementById('live-date').textContent =
+  new Date().toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+
+// ── TASK DATA ──
+const tasks = [
+  {id:'T001',name:'GIS 측 개발비 부담 및 통신 개발 협의 방향',person:'심재준 팀장',due:'확인필요',status:'미시작',pct:0, risk:'red',inv:0},
+  {id:'T002',name:'다음 GIS 협의 범위 확정',person:'심재준 팀장',due:'확인필요',status:'미시작',pct:0,risk:'red',inv:0},
+  {id:'T003',name:'화면설계서 작성 범위 및 우선순위 정리',person:'양은혜 책임',due:'확인필요',status:'진행중',pct:36,risk:'red',inv:2},
+  {id:'T004',name:'밀린 화면설계서 항목 작성 재개 및 완료',person:'양은혜 책임',due:'확인필요',status:'진행중',pct:36,risk:'red',inv:2},
+  {id:'T005',name:'정부지원사업/로봇 실증사업 체크리스트 작성',person:'김수연 이사',due:'확인필요',status:'진행중',pct:30,risk:'red',inv:3},
+  {id:'T006',name:'퓨처릭스 2026 상반기 매출 5억 달성',person:'박대성 대표',due:'2026-06-30 (D-38)',status:'진행중',pct:50,risk:'green',inv:4},
+  {id:'T007',name:'EXtra_mile 메뉴 확정',person:'김수연 이사',due:'확인필요',status:'진행중',pct:40,risk:'yellow',inv:3},
+  {id:'T008',name:'EXtra_mile 운영 매뉴얼 구축',person:'김수연 이사',due:'확인필요',status:'미시작',pct:0,risk:'yellow',inv:0},
+  {id:'T009',name:'로봇 기술 IP 확보',person:'심재준 팀장',due:'확인필요',status:'진행중',pct:50,risk:'yellow',inv:2},
+  {id:'T010',name:'산가측정 특허 출원',person:'심재준 팀장',due:'확인필요',status:'진행중',pct:40,risk:'yellow',inv:2},
+  {id:'T011',name:'온도세팅 특허 출원',person:'심재준 팀장',due:'확인필요',status:'진행중',pct:40,risk:'yellow',inv:2},
+  {id:'T012',name:'산학협력 구축',person:'심재준 팀장',due:'확인필요',status:'미시작',pct:0,risk:'yellow',inv:0},
+  {id:'T013',name:'AISC 시스템 MVP 개발',person:'양은혜 책임',due:'확인필요',status:'진행중',pct:50,risk:'yellow',inv:2},
+  {id:'T014',name:'AI 에이전트 기반 전용 로봇 개발',person:'박대성 대표',due:'확인필요',status:'진행중',pct:30,risk:'yellow',inv:4},
+  {id:'T015',name:'자동화 조리 표준 매뉴얼 구축',person:'김진용 수석',due:'확인필요',status:'진행중',pct:35,risk:'yellow',inv:3},
+  {id:'T016',name:'AISC 시스템 CI/CD 배포 환경 구축',person:'김명회 책임',due:'확인필요',status:'진행중',pct:40,risk:'yellow',inv:2},
+  {id:'T017',name:'AISC 시스템 협업 아키텍처 수립',person:'김명회 책임',due:'확인필요',status:'진행중',pct:40,risk:'yellow',inv:2},
+  {id:'T018',name:'담당자/마감일 누락 77건 정비',person:'[미지정]',due:'확인필요',status:'미시작',pct:0,risk:'red',inv:0},
+];
+
+const riskIcon = {red:'🔴', yellow:'🟡', green:'🟢'};
+const statusTag = {
+  '진행중':'<span class="tag tag-blue">진행중</span>',
+  '미시작':'<span class="tag tag-gray">미시작</span>',
+  '완료':'<span class="tag tag-green">완료</span>',
+};
+const barColor = {red:'#d94444', yellow:'#d4a017', green:'#2fa876'};
+
+function invDots(n) {
+  let h = '<div class="involvement">';
+  for(let i=1;i<=5;i++){
+    const cls = i<=n ? (n<=1 ? 'filled warn' : 'filled') : '';
+    h += `<div class="inv-dot ${cls}"></div>`;
+  }
+  return h + '</div>';
+}
+
+let currentFilter = 'all';
+
+function renderTasks(filter) {
+  currentFilter = filter;
+  const filtered = tasks.filter(t => {
+    if(filter==='risk') return t.risk==='red';
+    if(filter==='progress') return t.status==='진행중';
+    if(filter==='pending') return t.status==='미시작';
+    return true;
+  });
+  const tbody = document.getElementById('task-tbody');
+  tbody.innerHTML = filtered.map(t => `
+    <tr>
+      <td><span class="task-id">${t.id}</span></td>
+      <td>
+        <div class="task-name">${t.name}</div>
+        <div class="task-sub">${t.person}</div>
+      </td>
+      <td><span style="font-size:11px;color:${t.person==='[미지정]'?'#d94444':'var(--muted)'};">${t.person}</span></td>
+      <td><span style="font-size:11px;color:${t.due.includes('D-')?'var(--green)':'var(--muted)'};">${t.due}</span></td>
+      <td>${statusTag[t.status]||''}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${t.pct}%;background:${barColor[t.risk]};"></div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);min-width:28px;">${t.pct}%</span>
+        </div>
+      </td>
+      <td><span class="risk-icon">${riskIcon[t.risk]}</span></td>
+      <td>${invDots(t.inv)}</td>
+    </tr>
+  `).join('');
+}
+
+function switchTab(filter, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks(filter);
+}
+
+renderTasks('all');
+</script>
+</body>
+</html>

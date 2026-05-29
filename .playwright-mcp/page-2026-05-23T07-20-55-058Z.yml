@@ -1,0 +1,127 @@
+- application [ref=e1]:
+  - iframe [ref=e2]:
+    
+  - iframe [ref=e3]:
+    
+  - banner "메뉴 바" [ref=e4]:
+    - generic [ref=e7]:
+      - link "스프레드시트 홈" [ref=e9] [cursor=pointer]:
+        - /url: https://docs.google.com/spreadsheets/u/0/?authuser=0&usp=sheets_web
+      - generic [ref=e16]:
+        - generic "퓨처릭스 2026 상반기 목표 관리" [ref=e18]:
+          - generic [ref=e19]:
+            - generic: 퓨처릭스 2026 상반기 목표 관리
+            - textbox "이름 바꾸기" [ref=e21]: 퓨처릭스 2026 상반기 목표 관리
+          - generic [ref=e22]:
+            - checkbox "별표" [ref=e24] [cursor=pointer]
+            - button "Drive에 바로가기 추가" [ref=e28] [cursor=pointer]
+            - 'button "문서 상태: 드라이브에 저장됨" [ref=e32]':
+              - generic [ref=e37] [cursor=pointer]: 드라이브에 저장됨
+        - generic [ref=e40]:
+          - button [ref=e45] [cursor=pointer]
+          - button "모든 댓글 보기" [ref=e49] [cursor=pointer]
+          - button "여기에서 통화에 참여하거나 통화에서 이 탭 발표" [ref=e53] [cursor=pointer]
+          - generic [ref=e58]:
+            - button "공유하기. 링크가 있는 모든 사용자. 링크가 있는 모든 사용자가 액세스할 수 있습니다. 이 경우 로그인할 필요가 없습니다." [ref=e59] [cursor=pointer]: 공유
+            - button "빠른 공유 작업" [ref=e61] [cursor=pointer]
+          - 'button "Google 계정: 박대성 (sunsuhan94@gmail.com)" [ref=e65] [cursor=pointer]':
+            - img [ref=e66]
+    - generic [ref=e67]:
+      - menubar [ref=e69]:
+        - menuitem "파일" [ref=e70] [cursor=pointer]
+        - menuitem "수정" [ref=e71] [cursor=pointer]
+        - menuitem "보기" [ref=e72] [cursor=pointer]
+        - menuitem "삽입" [ref=e73] [cursor=pointer]
+        - menuitem "서식" [ref=e74] [cursor=pointer]
+        - menuitem "데이터" [ref=e75] [cursor=pointer]
+        - menuitem "도구" [ref=e76] [cursor=pointer]
+        - menuitem "확장 프로그램" [ref=e77] [cursor=pointer]
+        - menuitem "도움말" [ref=e78] [cursor=pointer]
+      - generic [ref=e79]:
+        - generic [ref=e80]:
+          - toolbar "메뉴 검색 (Alt+/)" [ref=e81]:
+            - combobox "메뉴" [ref=e83]
+          - toolbar "기본" [ref=e84]:
+            - button "실행취소 (Ctrl+Z)" [ref=e85] [cursor=pointer]
+            - button "재실행 (Ctrl+Y)" [ref=e90] [cursor=pointer]
+            - button "인쇄 (Ctrl+P)" [ref=e95] [cursor=pointer]
+            - button "서식 복사" [ref=e100] [cursor=pointer]
+            - combobox "확대/축소" [ref=e105] [cursor=pointer]:
+              - option "확대/축소 목록입니다. 100%(이)가 선택되었습니다." [selected] [ref=e108]:
+                - textbox "확대/축소" [ref=e109]: 100%
+            - separator [disabled] [ref=e113]
+            - button "통화 형식" [ref=e114] [cursor=pointer]:
+              - generic [ref=e116]: ₩
+            - button "퍼센트 형식" [ref=e117] [cursor=pointer]:
+              - generic [ref=e119]: "%"
+            - button "소수점 이하 자릿수 감소" [ref=e120] [cursor=pointer]
+            - button "소수점 이하 자릿수 증가" [ref=e125] [cursor=pointer]
+            - button "서식 더보기" [ref=e130] [cursor=pointer]:
+              - generic [ref=e133]: "123"
+            - separator [disabled] [ref=e134]
+            - listbox "글꼴" [ref=e135] [cursor=pointer]:
+              - option "Arial" [selected] [ref=e138]
+            - separator [disabled] [ref=e142]
+            - button "글꼴 크기 작게 (Ctrl+Shift+쉼표)" [ref=e143] [cursor=pointer]
+            - combobox "글꼴 크기" [ref=e148] [cursor=pointer]:
+              - option "글꼴 크기 목록입니다. 18(이)가 선택되었습니다." [selected] [ref=e151]:
+                - textbox "글꼴 크기" [ref=e152]: "18"
+            - button "글꼴 크기 크게 (Ctrl+Shift+마침표)" [ref=e153] [cursor=pointer]
+            - separator [disabled] [ref=e158]
+            - button "굵게 (Ctrl+B)" [pressed] [ref=e159] [cursor=pointer]
+            - button "기울임 (Ctrl+I)" [ref=e164] [cursor=pointer]
+            - button "취소선 (Alt+Shift+5)" [ref=e169] [cursor=pointer]
+            - button "텍스트 색상" [ref=e174] [cursor=pointer]
+            - separator [disabled] [ref=e181]
+            - button "채우기 색상" [ref=e182] [cursor=pointer]
+            - button "테두리" [ref=e189] [cursor=pointer]
+            - button "셀 병합" [pressed] [ref=e195] [cursor=pointer]
+            - button "병합 유형 선택" [ref=e200] [cursor=pointer]
+            - separator [disabled] [ref=e206]
+            - button "더보기" [ref=e207] [cursor=pointer]
+        - toolbar "모드 및 보기" [ref=e214]:
+          - button "메뉴 숨기기 (Ctrl+Shift+F)" [ref=e215] [cursor=pointer]
+    - generic:
+      - generic:
+        - button "측면 패널 표시":
+          - img [ref=e221] [cursor=pointer]
+    - generic [ref=e226]:
+      - generic "이름 상자 (Ctrl + J)" [ref=e227]:
+        - textbox [ref=e228]: A1:J1
+        - button "이름 상자 메뉴 버튼입니다. 메뉴 항목 중 하나를 선택하여 해당하는 이름이 지정된 범위로 이동하세요." [ref=e230] [cursor=pointer]
+      - textbox [ref=e246]
+  - navigation "시트 탭 바" [ref=e282]:
+    - toolbar [ref=e283]:
+      - button "시트 추가" [ref=e284] [cursor=pointer]
+      - button "모든 시트" [ref=e289] [cursor=pointer]
+    - toolbar [ref=e298]:
+      - button "AI_지시보고추적" [ref=e299] [cursor=pointer]:
+        - generic [ref=e303]: AI_지시보고추적
+      - button "AI_대표대시보드" [ref=e307]:
+        - generic [ref=e311]: AI_대표대시보드
+      - button "AI_지시입력" [ref=e315] [cursor=pointer]:
+        - generic [ref=e319]: AI_지시입력
+      - button "퓨처릭스 비전하우스" [ref=e323] [cursor=pointer]:
+        - generic [ref=e327]: 퓨처릭스 비전하우스
+      - button "월간 경영 계기판" [ref=e331] [cursor=pointer]:
+        - generic [ref=e335]: 월간 경영 계기판
+      - button "이사님 이니셔티브 백로그" [ref=e339] [cursor=pointer]:
+        - generic [ref=e343]: 이사님 이니셔티브 백로그
+      - button "1 팀장님 이니셔티브 백로그" [ref=e347] [cursor=pointer]:
+        - generic [ref=e350]:
+          - generic [ref=e351]:
+            - img [ref=e352]
+            - generic [ref=e354]: "1"
+          - generic [ref=e355]: 팀장님 이니셔티브 백로그
+      - button "책임님 이니셔티브 백로그" [ref=e359] [cursor=pointer]:
+        - generic [ref=e363]: 책임님 이니셔티브 백로그
+    - toolbar [ref=e367]:
+      - button "왼쪽으로 스크롤" [disabled] [ref=e368]
+      - button "오른쪽 스크롤" [ref=e373] [cursor=pointer]
+  - generic [ref=e378]:
+    - textbox [active]
+  - link "스크린 리더 지원 사용 설정" [ref=e379] [cursor=pointer]:
+    - /url: "#"
+  - textbox [ref=e380]
+  - region
+  - region [ref=e381]: 스크린 리더 기능을 사용하려면 Ctrl+Alt+Z을(를) 누르세요. 키보드 단축키에 대해 알아보려면 Ctrl+슬래시을(를) 누르세요.
